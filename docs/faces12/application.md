@@ -29,15 +29,16 @@ formula; it says nothing about satisfiability.
   `lookahead-v1` with `k = 4`; proof mode `transient` unless `--proof-mode` says otherwise;
 - `--prefix 0` has no root split (fully dynamic); `--prefix K` (1 to 20) another initial depth;
 - without `--prefixes` the prefix is computed with the pinned solver, which can take long for each
-  formula (191 s for the formulas of maps 1 and 2 together on a laptop; the others have not been
-  measured). `--prefixes FILE` reuses stored selections instead: a
-  `cubeproof-prefixes-1` document whose entries are accepted only if the formula is a campaign
-  formula, the split is at the empty cube, the `K` ordered variables are in the bundle's `order`
-  pool and the recorded provenance is the pinned algorithm (samples 2, steps 100000, conflicts
-  90000, seed 5, pool `order`) run with the solver binary the campaign pins. `campaign prefixes
-  --campaign FILE -o FILE` exports the stored prefixes of an existing campaign for such reuse;
+  formula (191 s for the formulas of maps 1 and 2 together on a laptop). `--prefixes FILE`
+  reuses stored selections instead: a `cubeproof-prefixes-1` document whose entries are accepted
+  only if the formula is a campaign formula, the split is at the empty cube, the `K` ordered
+  variables are in the bundle's `order` pool and the recorded provenance is the pinned algorithm
+  (samples 2, steps 100000, conflicts 90000, seed 5, pool `order`) run with the solver binary
+  the campaign pins. `campaign prefixes --campaign FILE -o FILE` exports the stored prefixes of
+  an existing campaign for such reuse;
 - `--maps 1,2` restricts the campaign to some formulas: a rehearsal campaign, whose journals never
-  count for the campaign of the 59 (the pilot computation in `STATUS.md` was one);
+  count for the campaign of the 59. The pilot computation in `STATUS.md` was one. The computation
+  of the 59 formulas, which proves Proposition B of the article, was a default campaign;
 - `--root MAP:CASE` (for example `--root 2:17`) makes a rehearsal campaign with a pilot root:
   the requested root is that case of the map under its stored prefix (bit `j` of the case
   number gives the sign of the `j`-th prefix variable; the cube is sorted by variable), and the

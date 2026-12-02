@@ -7,6 +7,84 @@ How versions are numbered and when a campaign may change its release:
 
 ## Unreleased
 
+## 1.0.1 - 2026-12-02
+
+The computation of the 59 formulas has been carried out with release `v1.0.0`. Together with the
+article's reduction it proves that no polyhedron with twelve pairwise adjacent faces satisfies
+the hypotheses (H1)–(H3), which is Theorem A of the article ([STATUS](STATUS.md#the-result)).
+This release reports it: only the article, the documents and the version numbers change. The
+code of the packages, the Dockerfile of the release image and the wrapper are those of
+`v1.0.0`, which ran the computation, apart from version numbers. To check the computation, use
+the image of `v1.0.0`: the version number is part of the cubeproof sources, so a strict audit in
+an image of 1.0.1 reproves the leaves refuted by unit propagation instead of matching them
+([AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas)).
+
+### Added
+
+- **The computation of the 59 formulas** ([STATUS](STATUS.md#the-computation)). Campaign
+  `0f8b35ed…` was run from 19 to 28 November 2026 by 59 workers, in 34,225 CPU hours. Both
+  certifiers wrote the same certificate, byte for byte, with the verdict PROVED and 1,385,631
+  leaves, each refuted by a proof that cake_lpr accepted. The author's strict audits of 3,450 leaves
+  reproduced every proof hash. The data are published:
+  [doi:10.5281/zenodo.24678754](https://doi.org/10.5281/zenodo.24678754).
+- **The article, revision of 1 December 2026** (`paper/`), subtitled *a chirotope reduction and
+  a computer-assisted proof of non-existence*. It adds Theorem A, Proposition B and the
+  related work, including the symmetric case settled by Moki and Julio and the eight-face
+  surfaces in which two faces share two edges. Section 11 is rewritten to report the
+  computation, the audit and what the result rests on. Appendix A.4 gives the computation
+  formula by formula, and appendix B the identifiers and the route to check the computation.
+  The sections and numbered statements of the first version keep their labels and numbers.
+- [AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas): how to check the computation of
+  the 59 formulas, from its files to computing it again.
+- [SOURCES](docs/SOURCES.md): records of the works the revision adds to the bibliography.
+- The terms *Theorem A, Proposition B*, *campaign of the 59 formulas*, *attestation* and *CPU
+  hour* in the [GLOSSARY](docs/GLOSSARY.md).
+- A badge with the DOI of the data in the README, and a `references` entry for the campaign
+  dataset in `CITATION.cff`.
+- An illustration in the README of the four-, seven- and twelve-face cases
+  (`docs/images/neighbourly-faces.png`), drawn from the coordinates the tests use for the
+  tetrahedron and the Szilassi polyhedron.
+- The known problem of the worker's user (below, under 1.0.0) in
+  [RUNNING](docs/RUNNING.md#the-workers-user-uid-1000), with a check and the way around it, and
+  notes in QUICKSTART and AUDITING. Both IDs the release image can have after `docker load`, in
+  STATUS and AUDITING.
+- In [AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas): an audit checks its leaves
+  one after another and is meant for a sample, and computing again checks the whole computation
+  without its records; what `claim` prints for the published data; and where the README of the
+  dataset differs from the documents.
+
+### Changed
+
+- Version 1.0.1 in every declaration (`scripts/bump_version.py`, the contract corpus
+  regenerated). The titles of the campaign dataset and of the software record 1.0.0 keep their
+  version. The wrapper's default image is now `faces12-campaign:1.0.1`. A journal of a campaign
+  run with 1.0.0 continues under 1.0.1 only with `--accept-code-change`
+  ([RUNNING](docs/RUNNING.md#what-may-change-after-a-campaign-is-created)).
+- The description of the meta-package (`pyproject.toml`) states the result.
+- The documents now report the computation instead of describing it as not carried out:
+  README, STATUS (the result, the computation, the author's audit, what the result rests on,
+  what has not been done, the scope), TRUST, ENGINEERING, QUICKSTART, AUDITING, RUNNING, the
+  application guide, decision 0011 and `CITATION.cff`. RUNNING sizes a campaign from the
+  measurements of the computation instead of the pilot's estimate, which was low by a factor of
+  1.8. COMPUTE is now a guide to helping: review of the mathematics, an audit of a sample of the
+  leaves, formalization and a second run of the computation.
+- The documents for readers (README, STATUS, TRUST, COMPUTE, AUDITING, RUNNING, GLOSSARY) give
+  the number of each statement of the article they cite next to its label.
+- The claims ledger: `faces12:campaign` is established by the computation. The limits of
+  `cor:conditional`, `cor:treecover`, `rem:attestation`, `faces12:leaf-verification`,
+  `faces12:two-certifiers`, `faces12:strict-reproduction` and `faces12:citations` say what the
+  computation and the audit established. `faces12:leaf-verification` stays open, because only a
+  sample of the leaves has been recomputed.
+- [RELEASE](docs/RELEASE.md): the documents name the release that ran the computation by its
+  tag, `v1.0.0`, which `scripts/bump_version.py` leaves alone. The mentions it would still
+  rewrite are listed there.
+
+### Known problems
+
+- A worker started by the wrapper still works only as UID 1000, as in 1.0.0 (below), and so does
+  the two-worker run of `docker/release/validate.sh`
+  ([RUNNING](docs/RUNNING.md#the-workers-user-uid-1000)).
+
 ## 1.0.0 - 2026-10-19
 
 The first release. The code of the packages, the release image and the wrapper is that of
@@ -43,6 +121,20 @@ is claimed ([STATUS](STATUS.md)).
   proofs in `retain` mode (STATUS, README, COMPUTE, ENGINEERING, QUICKSTART, RUNNING with the
   sizing of one formula, TRUST, decision 0011, and the limits of the claims
   `faces12:campaign` and `faces12:strict-reproduction`).
+
+### Known problems
+
+- **A worker started by the wrapper works only as UID 1000** (also in 1.0.0rc1). The image
+  creates `/work/results` and `/work/scratch` owned by `1000:1000` with mode `750`. `launch`
+  gives the empty volumes to the worker's user, but Docker copies the image's owner onto a
+  volume again at every mount while it is empty. A worker with another UID therefore stops with
+  `Permission denied: /work/results` (exit 3). `backup`, `restore`, `status` of a stopped worker
+  with an empty volume and the two-worker run of `docker/release/validate.sh` fail the same way.
+  Way around it: run the wrapper and `validate.sh` as a user with UID 1000
+  ([RUNNING](docs/RUNNING.md#the-workers-user-uid-1000)). The fix, for a later release: the
+  wrapper mounts the volumes with `volume-nocopy`. Commands that mount only a host directory,
+  such as those that check the campaign of the 59 formulas in
+  [AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas), are not affected.
 
 ## 1.0.0rc1 - 2026-10-17
 

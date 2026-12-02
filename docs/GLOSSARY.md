@@ -9,33 +9,36 @@ their normative definitions are in the [SPECIFICATION](SPECIFICATION.md), cited 
 ## The mathematics
 
 **Neighbourly polyhedron.** A polyhedron in which every two faces share an edge
-(paper: def:polyhedron), under the hypotheses (H1) to (H3) (paper: hyp:H). With twelve faces
-it has 44 vertices, 66 edges and genus 6 (paper: prop:euler).
+(Definition 2.1, paper: def:polyhedron), under the hypotheses (H1) to (H3) (Hypothesis 2.2,
+paper: hyp:H). With twelve faces it has 44 vertices, 66 edges and genus 6 (Proposition 2.5,
+paper: prop:euler).
 
 **Map, neighbourly map.** The combinatorial type of such a polyhedron: the set of triples
-of faces that meet at a vertex (paper: def:map). There are 59 orientable types with twelve faces
-(paper: thm:59), shipped as `topology_01.txt` to `topology_59.txt` in the data of the
-`neighbourly` package (`neighbourly.corpus12`) and read by `neighbourly.maps.CombinatorialMap`.
+of faces that meet at a vertex (Definition 3.1, paper: def:map). There are 59 orientable types
+with twelve faces (Theorem 3.8, paper: thm:59), shipped as `topology_01.txt` to
+`topology_59.txt` in the data of the `neighbourly` package (`neighbourly.corpus12`) and read by
+`neighbourly.maps.CombinatorialMap`.
 
 **General position (G).** No four of the thirteen covectors (the twelve face planes and the
-plane at infinity) are linearly dependent, so every bracket is nonzero (paper: hyp:G); every
-realization can be moved into general position (paper: thm:genpos).
+plane at infinity) are linearly dependent, so every bracket is nonzero (Hypothesis 4.1,
+paper: hyp:G); every realization can be moved into general position (Theorem 4.2,
+paper: thm:genpos).
 
 **Real vertex.** A triple of the map. The planes of three faces that do not form one
 also meet in a point under (G), but that point is not a vertex of the polyhedron.
 
-**Link.** The faces around a face `f`, in the cyclic order of its boundary (paper: def:map).
-In the code, `CombinatorialMap.link_cycle`.
+**Link.** The faces around a face `f`, in the cyclic order of its boundary (Definition 3.1,
+paper: def:map). In the code, `CombinatorialMap.link_cycle`.
 
 **Ends.** The two faces at the ends of the edge that faces `i` and `j` share, written
 Ends(i,j) = {z0, z1}; `CombinatorialMap.end_pair`.
 
 **Realization.** Twelve planes, as covectors, whose faces form a neighbourly polyhedron of
-the given map (paper: def:realization, lem:bridge).
+the given map (Definition 3.3 and Lemma 3.4, paper: def:realization, lem:bridge).
 
 **Element 0, the plane at infinity.** The thirteenth covector, `q_0`. A bracket through
-it is a determinant of three face normals (paper: lem:cofactor), and its point on each
-line is where the line's circular order is cut (paper: rem:cut).
+it is a determinant of three face normals (Lemma 5.1, paper: lem:cofactor), and its point on
+each line is where the line's circular order is cut (Remark 5.3, paper: rem:cut).
 
 **Bracket.** The determinant of four of the thirteen covectors; there are 715. Its sign is
 the variable `X_S`, true when the bracket is negative
@@ -45,32 +48,41 @@ the variable `X_S`, true when the bracket is negative
 The signs of a real vector configuration's determinants give one, but an abstract
 chirotope need not have such a realization. *Uniform* means nonzero on tuples of
 distinct labels; repeated-label tuples have value zero. General position gives
-uniformity here (paper: hyp:G, thm:genpos). Layers S, H and A say
-exactly that the bracket bits form a uniform chirotope (paper: thm:chirotope).
+uniformity here (Hypothesis 4.1 and Theorem 4.2, paper: hyp:G, thm:genpos). Layers S, H and A
+say exactly that the bracket bits form a uniform chirotope (Theorem 6.3, paper: thm:chirotope).
 
 **Order bit.** Whether `P_ijk` (the point where the planes of faces `i`, `j` and `k` meet)
 comes before `P_ijl` on the line of faces `i` and `j`; a
-function of three brackets (paper: thm:order).
+function of three brackets (Theorem 5.2, paper: thm:order).
 
 **Cut order.** The linear order obtained by cutting a circular order at one element
-(paper: lem:cutorder, rem:counts).
+(Lemma 6.1 and Remark 6.2, paper: lem:cutorder, rem:counts).
 
-**OnB.** Whether the point `P_iju` lies inside the edge `E(i,j)` (paper: def:onb, lem:onb).
+**OnB.** Whether the point `P_iju` lies inside the edge `E(i,j)` (Definition 5.4 and Lemma 5.5,
+paper: def:onb, lem:onb).
 
 **Corner bit, reflex corner.** A corner is reflex when its interior angle exceeds π. The
-corner bit is a turn bit corrected by one orientation bit per face (paper: lem:turn,
-lem:sf), and a crossing parity fixes that orientation bit (paper: lem:parity).
+corner bit is a turn bit corrected by one orientation bit per face (Lemmas 5.7 and 5.8,
+paper: lem:turn, lem:sf), and a crossing parity fixes that orientation bit (Lemma 5.10,
+paper: lem:parity).
 
 **Layer.** A group of clauses with one meaning: S, H, A, B and I
 ([REFERENCE](REFERENCE.md#layers)).
 
 **Gauge, gauge face.** Thirteen unit clauses that pin thirteen brackets, keeping one
-representative of each orbit of the reorientation symmetry (paper: lem:gaugegroup,
-cor:gauge). The gauge face is the face that twelve of the pinned brackets contain.
+representative of each orbit of the reorientation symmetry (Lemma 8.1 and Corollary 8.2,
+paper: lem:gaugegroup, cor:gauge). The gauge face is the face that twelve of the pinned brackets
+contain.
 
 **Formula.** The CNF formula of one map: layers S, H, A, B, I and the gauge
-(paper: def:formula). `formula_sha256` identifies the exact bytes of one map's formula
-([formula identity](#the-evidence)).
+(Definition 9.1, paper: def:formula). `formula_sha256` identifies the exact bytes of one map's
+formula ([formula identity](#the-evidence)).
+
+**Theorem A, Proposition B.** The main results of the article. They are numbered by letters and
+have no label. Theorem A says that no polyhedron with twelve pairwise adjacent faces satisfies
+(H1)–(H3). Proposition B, its computer-assisted part, says that the 59 formulas are
+unsatisfiable. Theorem A follows from Proposition B by the reduction (Corollary 9.3,
+paper: cor:conditional) ([STATUS](../STATUS.md#the-result)).
 
 ## The evidence
 
@@ -88,17 +100,20 @@ variable. A *node* is a formula together with a cube; `node_id` hashes both, so 
 which the cube was reached does not matter (SPECIFICATION §3.2,
 [decision 0010](decisions/0010-cube-evidence-graph.md)).
 A *requested root* is a node a campaign asks to have closed; the *empty root* is the empty
-cube, that is, the whole formula (paper: def:cube).
+cube, that is, the whole formula (Definition 9.6, paper: def:cube).
 
 **Split.** A cube together with an ordered list of one to twenty variables not yet in it; its
-`2^k` sign children are the cubes with every combination of signs added (paper: lem:split).
-A split is recorded with its variables, and `split_id` identifies it. Splits come from three
-sources: a *root split* fixed by the campaign, the dynamic splitter during a run, or a static
-file.
+`2^k` sign children are the cubes with every combination of signs added (Lemma 9.7,
+paper: lem:split). A split is recorded with its variables, and `split_id` identifies it. Splits
+come from three sources: a *root split* fixed by the campaign, the dynamic splitter during a
+run, or a static file.
 
 **Leaf, leaf CNF.** A node on which a checked refutation is attempted. Its CNF is the
 formula's bytes plus one unit clause for each literal of the cube, sorted by variable, so a
 cube has one CNF and one `cnf_sha256` ([decision 0010](decisions/0010-cube-evidence-graph.md)).
+
+**CPU hour.** One hour of processor time of the solver and checker processes, as the journals
+record it (`diagnostics.usage`): not wall-clock time and not billed machine time.
 
 **Attempt.** One try on one node, ending in one outcome: `VERIFIED_UNSAT` (the only outcome
 that closes a node by itself), `EXHAUSTED` (a time, size or memory limit), `MODEL` or
@@ -108,16 +123,18 @@ refutes (route `unit`) is checked like any other; one that needs the solver has 
 
 **Closed, open.** A node is *closed* when it has an admitted verified attempt or a recorded
 split all of whose children are closed. Closure is literal: a closed ancestor does not close a
-requested root. A formula is *proved* only when its empty cube is closed (paper: thm:coverage,
-lem:closure, cor:treecover). The *open frontier* is what remains to do.
+requested root. A formula is *proved* only when its empty cube is closed (Theorem 9.9,
+Lemma 9.10 and Corollary 9.11, paper: thm:coverage, lem:closure, cor:treecover). The *open
+frontier* is what remains to do.
 
 **Pilot root.** A requested root that is not the empty cube: a campaign may ask for one
 region of a formula only. `faces12-campaign campaign init --root MAP:CASE` names it as a
 *case* (next entry) of the prefix split of a map. Closing it settles
-only its region (paper: rem:pilotroot) and the certificate stays OPEN.
+only its region (Remark 9.12, paper: rem:pilotroot) and the certificate stays OPEN.
 
 **Case.** One of the `2^d` sign children of a split of the empty cube on `d` variables,
-numbered by the bits of its signs (paper: prop:cases): the special case of one split.
+numbered by the bits of its signs (Proposition 9.5, paper: prop:cases): the special case of one
+split.
 
 **Proof mode.** `transient` (the default: solve to a file, seal, check, record, delete),
 `retain` (the checked proof is also published under `proofs/` before its record is committed)
@@ -134,6 +151,12 @@ prefixes of sampled runs of the pinned solver, and runs only when a campaign is 
 **Campaign.** The immutable document that names the formulas, requested roots, root splits,
 policy, pinned tools and admission. Its ID is the SHA-256 of the document without its final
 line feed, so a change is a new campaign.
+
+**Campaign of the 59 formulas.** A campaign of all 59 formulas, each with its empty cube as
+requested root, as `campaign init` makes it by default. It is the only kind of campaign whose
+certificate can prove Proposition B. With the definite article, the term names the one run with
+release `v1.0.0`, campaign ID `0f8b35ed…`, also called the computation of the 59 formulas
+([STATUS](../STATUS.md#the-computation)).
 
 **Rehearsal campaign.** A campaign of some of the 59 formulas (`campaign init --maps`) or
 with pilot roots (`--root`). It exercises the procedure and measures cost; its journals can
@@ -181,6 +204,12 @@ journals: the used leaves, per-formula summaries with Merkle roots, open lists, 
 anomalies and the verdict `PROVED`, `OPEN`, `MODEL_FOUND` or `INCONSISTENT`. It attests what the
 journals claim ([TRUST](TRUST.md)).
 
+**Attestation, verification.** A journal record of a checked leaf is an *attestation*. It is the
+statement, by the machine that ran the check, that the pinned cake_lpr accepted a proof with a
+given hash for a CNF with a given hash. A certificate summarizes attestations. A leaf is
+*verified* independently of its record only by checking a retained proof again or by
+recomputing the leaf (Remark 10.1, paper: rem:attestation).
+
 **Evidence package.** A portable directory (`cubeproof evidence package`): the campaign, its
 bundles, snapshots of the certified journal prefixes, the certificate and a manifest
 `evidence.json` that lists every file with its size and SHA-256. `--evidence MANIFEST` is the
@@ -208,8 +237,9 @@ artifacts. The review is an attestation, not a signature ([COMPUTE](COMPUTE.md))
 ## The documentation
 
 **Label.** The `\label` of a statement in `paper/faces12-en.tex`, such as `lem:parity`.
-Code and documents cite statements as `(paper: lem:parity)`, because labels stay when
-numbers change.
+Code cites statements as `(paper: lem:parity)`, because labels stay when numbers change.
+Documents for readers give the number first, as in `(Lemma 5.10, paper: lem:parity)`. A check
+of `make lint` fails when a label after `paper:` does not exist.
 
 **Claim, claims ledger.** A statement the project makes, with its evidence and its limits,
 registered in `docs/claims.json` and listed in [CLAIMS](CLAIMS.md).

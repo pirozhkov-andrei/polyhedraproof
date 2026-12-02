@@ -21,8 +21,10 @@ when every leaf of a finite tree of case splits rooted at the empty cube is refu
 thm:coverage, cor:treecover); a refuted tree below a nonempty pilot root settles only that
 region (paper: rem:pilotroot), and a journal record of a checked leaf is an attestation,
 verified independently only by rechecking a retained proof or recomputing the leaf (paper:
-rem:attestation). **The complete computation has not been carried out**, and the nonexistence
-conclusion is conditional.
+rem:attestation). The computation of the 59 formulas refuted every one of them by such a tree
+(Proposition B of the article, paper: sub:result), which proves Theorem A: there is no such
+polyhedron. Theorem A and Proposition B have no label, so they have no row in the table below.
+[CLAIMS](CLAIMS.md) records them through `cor:conditional` and `faces12:campaign`.
 
 ## Statements
 

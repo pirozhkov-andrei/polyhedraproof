@@ -2,19 +2,20 @@
 
 This project connects a mathematical argument to an executable, recoverable proof
 workflow. Can twelve flat polygonal faces form a closed surface with every face
-touching every other face along an edge? Only the tetrahedron (4 faces) and the
-Szilassi polyhedron (7 faces) are known to have this property; twelve faces is the next
-case that counting allows, and it is an open question of discrete geometry. Trying
-coordinates can find an example; failing to find one cannot establish that none exists.
-The article translates the geometric question into 59 finite Boolean problems. A complete
-checked refutation of all 59 would settle the stated model.
+touching every other face along exactly one edge? Only the tetrahedron (4 faces) and the
+Szilassi polyhedron (7 faces) are known to have this property. Twelve faces is the next case
+that counting allows, and it was recorded as an open question of discrete geometry. Trying
+coordinates can find an example, but failing to find one cannot establish that none exists.
+The article translates the geometric question into 59 finite Boolean problems, and this
+software refuted all 59 with checked proofs. Together with the article's reduction, this proves
+that no such polyhedron exists in the article's model ([STATUS](../STATUS.md#the-result)).
 
-The delivered work is the reduction, formula generator, verification controls and
-computation infrastructure. **The full computation is unfinished**, and no nonexistence
-result is claimed. A [pilot computation](../STATUS.md#the-pilot-computation) refuted two
-of the 59 formulas in a rehearsal campaign and measured their cost; the cost of the other
-57 is an extrapolation. The software separates work completed by a worker, coverage of a
-whole formula, and the mathematical conclusion.
+The delivered work is the reduction, the formula generator, the verification controls, the
+computation infrastructure and the computation itself: 1,385,631 leaf refutations, each
+accepted by a formally verified checker, in 34,225 CPU hours on 59 workers, with published
+journals and a certificate that two separately written certifiers reproduce byte for byte. The
+software separates work completed by a worker, coverage of a whole formula, and the
+mathematical conclusion.
 
 ## What to inspect in ten minutes
 
@@ -27,7 +28,7 @@ whole formula, and the mathematical conclusion.
 | How are resource failures handled? | CPU, memory and disk reservations, bounded subprocesses, adaptive subdivision and explicit open-work outcomes. See [architecture](ARCHITECTURE.md) and [resource policy](RUNNING.md#the-policy). |
 | How are correlated implementation errors addressed? | A separate mathematical encoder checks signs and Boolean identities; exact geometric fixtures exercise realized examples. [Claims](CLAIMS.md) records the tested scope and shared assumptions. |
 | How are releases made inspectable? | An explicit file list, pinned external tools, isolated wheel installation, deterministic source bundles and comparisons of two image builds. See the [release procedure](RELEASE.md). |
-| Has it run at scale? | The pilot ran one worker with 124 parallel jobs on one machine for 5.5 hours on two formulas: 31,187 leaves, each closed by an LRAT proof that cake_lpr checked (2.57 TB of proofs, checked and deleted), 1,533 adaptive splits, no anomaly. Both certifiers wrote the same certificate, and a strict audit on another machine reproduced all 50 sampled proofs byte for byte. Shards, handoff and several workers were not exercised at that scale. The journal, the certificates and the audit are [published](https://doi.org/10.5281/zenodo.23464843). |
+| Has it run at scale? | The computation of the 59 formulas ran from 19 to 28 November 2026: one worker per formula, on rented cloud machines (most of them preemptible) and a laptop, with five processor models in all, resumed from its journal 92 times after interruptions and moves. 1,385,631 leaves were each closed by a proof that cake_lpr checked (110 TB of proofs, checked and deleted), after 76,265 splits of cubes that ran out of time, with no anomaly, in 1,538,548 journal records. Both certifiers wrote the same certificate, and strict audits on a processor type that computed none of the leaves reproduced all 3,450 sampled proofs byte for byte. The journals, the certificate and the audits are [published](https://doi.org/10.5281/zenodo.24678754). |
 
 ## Code to read first
 
@@ -56,8 +57,8 @@ Proof storage is an explicit tradeoff. The default `transient` mode checks a pro
 and removes it, reducing retained storage but requiring solver recomputation for a
 later independent audit. `retain` permits checking the proof again without rerunning
 the solver; `stream` avoids a proof file. None removes the need to account for every
-case. Extrapolated from the pilot, the full campaign is estimated at about 19,000
-core-hours, and about 76 TB if its proofs are retained: an order-of-magnitude estimate.
+case. The computation of the 59 formulas took 34,225 CPU hours. Retaining its proofs would have
+taken 110 TB, so it ran in `transient` mode.
 
 The project uses a formally verified external checker; the Python application and
 the mathematical reduction are not formally verified. A certificate reconstructs
@@ -72,7 +73,7 @@ formula hashes, then a small complete worker example. The
 [full campaign procedure](RUNNING.md#full-campaign-on-one-host) continues from source
 and image setup through monitoring, recovery, certification and independent audit.
 For code review, [CONTRIBUTING](CONTRIBUTING.md) gives the test tiers;
-[STATUS](../STATUS.md) distinguishes implemented behavior from work still outstanding.
+[STATUS](../STATUS.md) states the result, what it rests on and what has not been done.
 
 Andrei Pirozhkov is the project author and is responsible for the mathematical claims,
 architecture, implementation and documentation. The

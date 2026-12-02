@@ -1,9 +1,10 @@
 # Quickstart
 
 Inspect the formulas, run the mathematical checks and, if Docker is available, try the
-whole worker workflow on a small example, before any computation of the 59 maps. Steps 1 to 3
-need only Python 3.10 or newer and a source checkout; none of them starts a proof search or a
-campaign.
+whole worker workflow on a small example. Steps 1 to 3 need only Python 3.10 or newer and a
+source checkout, and none of them starts a proof search or a campaign. To check the published
+computation of the 59 formulas itself, continue with
+[AUDITING](AUDITING.md#the-campaign-of-the-59-formulas) after step 4.
 
 ## 1. Install from a source checkout
 
@@ -42,7 +43,8 @@ It runs the exact controls of map 1 (general position, order bits, cut order, ga
 bits, layer I, vertex profiles), checks that the 59 shipped maps are distinct orientable
 neighbourly maps, and compares the base formula of map 1 with its published hash. It ends with
 `10 of 10 checks hold`. These finite checks exercise identities and combinatorial controls;
-they do not prove the general reduction or refute any twelve-face formula. A check that fails
+they do not prove the general reduction or refute any twelve-face formula (the computation of
+the 59 formulas did that). A check that fails
 makes the command exit 4.
 
 ## 3. Check the 59 formulas
@@ -67,15 +69,17 @@ Proof production and checking need Linux, util-linux, CaDiCaL and cake_lpr, whic
 image provides. Build it from a full clone (the build takes some minutes and needs network
 access for the pinned base image, its Debian packages, the tool sources and the Python build
 tools) and start the small example campaign (a pigeonhole formula; it is not a campaign of the
-article):
+article). In `v1.0.0` and `v1.0.1` the wrapper's worker runs only under UID 1000: `id -u` must
+print `1000`, or the worker stops with `Permission denied: /work/results`
+([RUNNING](RUNNING.md#the-workers-user-uid-1000) says how to get such a user):
 
 ```sh
-make image       # builds faces12-campaign:1.0.0 from docker/release/Dockerfile
-docker run --rm --init --network none faces12-campaign:1.0.0 selfcheck
+make image       # builds faces12-campaign:1.0.1 from docker/release/Dockerfile
+docker run --rm --init --network none faces12-campaign:1.0.1 selfcheck
 mkdir -p "$HOME/faces12 runs/worker 1"
-bash pipeline/faces12-worker.sh example --image faces12-campaign:1.0.0 --io "$HOME/faces12 runs/worker 1"
-bash pipeline/faces12-worker.sh launch --worker w1 --image faces12-campaign:1.0.0 --io "$HOME/faces12 runs/worker 1" -- --jobs 2
-bash pipeline/faces12-worker.sh status --worker w1 --image faces12-campaign:1.0.0
+bash pipeline/faces12-worker.sh example --image faces12-campaign:1.0.1 --io "$HOME/faces12 runs/worker 1"
+bash pipeline/faces12-worker.sh launch --worker w1 --image faces12-campaign:1.0.1 --io "$HOME/faces12 runs/worker 1" -- --jobs 2
+bash pipeline/faces12-worker.sh status --worker w1 --image faces12-campaign:1.0.1
 ```
 
 `selfcheck` verifies the installation and one tiny proof checked by the pinned checker. The
@@ -93,7 +97,7 @@ the audit's results and work directories:
 IO="$HOME/faces12 runs/worker 1"
 docker wait faces12-w1               # prints 0 for a successfully completed example
 JOURNAL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["file"])' "$IO/export/export.json")
-run() { docker run --rm --init --network none --user "$(id -u):$(id -g)" -v "$IO:/io" faces12-campaign:1.0.0 "$@"; }
+run() { docker run --rm --init --network none --user "$(id -u):$(id -g)" -v "$IO:/io" faces12-campaign:1.0.1 "$@"; }
 run cubeproof certify --campaign /io/campaign.json --journals "/io/export/$JOURNAL" -o /io/certificate.json
 run cubeproof evidence package --campaign /io/campaign.json --journals "/io/export/$JOURNAL" -o /io/evidence
 run cubeproof audit --evidence /io/evidence/evidence.json --sample 3 --results /io/audit/results --work /io/audit/work --worker auditor-1
@@ -111,15 +115,17 @@ the example's container and volumes yourself when you have finished
 
 ## Next steps
 
-- [COMPUTE](COMPUTE.md): coordinate a resource contribution.
+- [AUDITING](AUDITING.md#the-campaign-of-the-59-formulas): check the computation of the 59
+  formulas, or recompute some of its leaves with a seed of your own.
+- [COMPUTE](COMPUTE.md): how to help.
 - [RUNNING](RUNNING.md): create a campaign, run workers, move work, recover and back up.
 - [AUDITING](AUDITING.md) and [TRUST](TRUST.md): what a certificate and an audit establish.
-- [STATUS](../STATUS.md): what is tested, and what has not been done.
+- [STATUS](../STATUS.md): the result, what it rests on, what is tested and what has not been
+  done.
 - [SPECIFICATION](SPECIFICATION.md): the normative behavior of the tools and file formats.
 - [cubeproof commands](cubeproof/cli-reference.md) and
   [faces12-campaign commands](faces12/cli-reference.md): every option.
 
-Proof-search cost is input-dependent: in the pilot computation the formulas of maps 1 and 2
-took 300 and 348 core-hours, and the 59 formulas are estimated at about 19,000 core-hours
-([STATUS](../STATUS.md#the-pilot-computation)). The time and memory options bound requested
-work, they do not guarantee that a leaf is refuted.
+Proof-search cost is input-dependent: in the computation of the 59 formulas one formula took
+from 107 to 1,989 CPU hours, 34,225 in all ([STATUS](../STATUS.md#the-computation)). The time
+and memory options bound requested work, they do not guarantee that a leaf is refuted.

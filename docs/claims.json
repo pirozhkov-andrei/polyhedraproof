@@ -465,7 +465,7 @@
     },
     {
       "id": "cor:conditional",
-      "statement": "If all 59 formulas are unsatisfiable, no neighbourly polyhedron with twelve faces exists.",
+      "statement": "If all 59 formulas are unsatisfiable, no neighbourly polyhedron with twelve faces satisfying (H1)–(H3) exists.",
       "code": [
         "faces12_campaign.claim.claim"
       ],
@@ -479,7 +479,7 @@
           "covers": "an unconditional statement needs every reviewed obligation with its verified artifacts"
         }
       ],
-      "limits": "The corollary is conditional. Its hypothesis is faces12:campaign, which is open. Corollary cor:treecover states the same for refuted cube trees (paper: cor:treecover)."
+      "limits": "The corollary is conditional as stated. Its hypothesis is faces12:campaign, which the computation of the 59 formulas established (Proposition B of the article, paper: sub:result). Together they prove Theorem A of the article. Corollary cor:treecover states the same for refuted cube trees (paper: cor:treecover). The claim gate prints the unconditional conclusion only with a review file that attests every obligation (docs/COMPUTE.md), and none has been written for the campaign."
     },
     {
       "id": "prop:cases",
@@ -526,8 +526,8 @@
     },
     {
       "id": "cor:treecover",
-      "statement": "If each of the 59 formulas has a refuted cube tree with the empty root, no neighbourly polyhedron with twelve faces exists.",
-      "limits": "The corollary is conditional. Its hypothesis is faces12:campaign, which is open. A closed nonempty pilot root does not contribute to it (paper: rem:pilotroot)."
+      "statement": "If each of the 59 formulas has a refuted cube tree with the empty root, no neighbourly polyhedron with twelve faces satisfying (H1)–(H3) exists.",
+      "limits": "Its hypothesis, a refuted cube tree with the empty root for each of the 59 formulas, is faces12:campaign, established by the computation of the 59 formulas (paper: sub:certificate). A closed nonempty pilot root does not contribute to it (paper: rem:pilotroot)."
     },
     {
       "id": "rem:pilotroot",
@@ -537,7 +537,7 @@
     {
       "id": "rem:attestation",
       "statement": "A certificate attests the leaves of its selected tree; only checking a retained proof again or recomputing a leaf verifies it independently of the journals, and a sample verifies only its sample.",
-      "limits": "Whether the leaves have been verified independently is faces12:leaf-verification, which is open."
+      "limits": "The proofs of the campaign of the 59 formulas were not retained, so its certificate attests the leaves through the journals. Whether every leaf has been verified independently is faces12:leaf-verification, which is open, because the author recomputed only a sample of 3,450 leaves."
     },
     {
       "id": "faces12:formula-bytes",
@@ -1054,15 +1054,15 @@
     },
     {
       "id": "faces12:campaign",
-      "open": true,
+      "established": "Computation (Proposition B of the article), data doi:10.5281/zenodo.24678754",
       "statement": "For each of the 59 formulas, a cube tree with the empty root is refuted by checked proofs of its leaves (paper: thm:coverage); refuting every case of one fixed partition is the special case of one split (paper: prop:cases).",
-      "limits": "The complete computation has not been carried out: no formula has been closed at its empty cube in a campaign of the 59 formulas. The pilot computation closed the formulas of maps 1 and 2 in a rehearsal campaign (STATUS.md), whose journal cannot be certified with the campaign of the 59; closed nonempty pilot roots do not count either (paper: rem:pilotroot). The article establishes a conditional reduction, not a completed nonexistence proof."
+      "limits": "Established by the campaign 0f8b35ed… of release v1.0.0 (paper: sub:campaign, sub:certificate). Both certifiers wrote the same certificate, file SHA-256 1e82e2ff…3fa84, with the verdict PROVED for all 59 formulas, 1,385,631 leaves and no open cube, model or anomaly (STATUS.md). Each leaf counts through the journal record of its check by the pinned cake_lpr. That record is an attestation of the machine that made the check (paper: rem:attestation). The proofs, 110 TB, were deleted after the check. What the result rests on is listed in the article (paper: sub:restson). The pilot computation of maps 1 and 2 was a separate rehearsal campaign and is not used."
     },
     {
       "id": "faces12:leaf-verification",
       "open": true,
       "statement": "Every selected leaf of the certificates of the 59 formulas has been verified independently of the journals, by checking a retained proof again or by recomputing the leaf.",
-      "limits": "Not carried out: it presupposes faces12:campaign. A certificate alone is an attestation (paper: rem:attestation). A sample verifies only the leaves it selects, and a new proof made with another solver or execution profile is reported as a reproof, not as a reproduction of the record."
+      "limits": "Partly done. On 29 November 2026 the author recomputed 3,450 distinct leaves of the certificate of the campaign of the 59 formulas (50 of each formula and 500 drawn from all leaves) in a strict audit on a processor type on which none of them had been computed. Every new proof was accepted and had the recorded hash (HASH_MATCHED, paper: sub:audit). The seeds were chosen by the author. The other 1,382,181 leaves rest on their journal records (paper: rem:attestation), and a recomputation of all leaves would take about 25,000 CPU hours. A sample verifies only the leaves it selects, and a new proof made with another solver or execution profile is reported as a reproof, not as a reproduction of the record."
     },
     {
       "id": "faces12:image",
@@ -1116,7 +1116,7 @@
           "covers": "the comparison itself detects a difference"
         }
       ],
-      "limits": "Agreement shows that closure is evaluated the same way twice, not that the journals are honest (paper: rem:attestation). The end-to-end workloads are small: fake tools, pigeonhole formulas, the encodings of two small maps and, in the test-image tier, bounded real runs below one nonempty requested root of a twelve-face formula. The independent certifier shares no code with the main implementation (it imports only the standard library)."
+      "limits": "Agreement shows that closure is evaluated the same way twice, not that the journals are honest (paper: rem:attestation). The end-to-end workloads are small: fake tools, pigeonhole formulas, the encodings of two small maps and, in the test-image tier, bounded real runs below one nonempty requested root of a twelve-face formula. The independent certifier shares no code with the main implementation (it imports only the standard library). Outside the tests, both certifiers wrote byte-identical certificates for the 59 journals of the campaign of the 59 formulas (paper: sub:certificate)."
     },
     {
       "id": "faces12:strict-reproduction",
@@ -1132,7 +1132,7 @@
           "covers": "the same after random crashes of the two workers"
         }
       ],
-      "limits": "Determinism of the pinned CaDiCaL is observed, not proved: in these tests for small workloads under one execution profile, and outside the tests once on real formulas, where a strict audit of 50 leaves of the pilot computation reproduced every proof hash on a second machine with the same image (STATUS.md). It is not a statement about other versions, options or platforms. No strict audit of a campaign of the 59 formulas exists (faces12:leaf-verification)."
+      "limits": "Determinism of the pinned CaDiCaL is observed, not proved: in these tests for small workloads under one execution profile, and outside the tests on real formulas: a strict audit of 50 leaves of the pilot computation reproduced every proof hash on a second machine, and the author's strict audit of 3,450 leaves of the campaign of the 59 formulas reproduced every proof hash on an AMD EPYC 7B12, a processor type on which none of them had been computed, both with the same image as the computation (STATUS.md). It is not a statement about other versions, options or platforms."
     },
     {
       "id": "faces12:crash-recovery",
@@ -1162,7 +1162,7 @@
       "id": "faces12:citations",
       "open": true,
       "statement": "Every citation of the article has been checked against the printed source.",
-      "limits": "All bibliography entries have source records in docs/SOURCES.md. Direct checks include the 2025 Bokowski–Kevin H. search, the published Arseneva definitions, Szilassi 1986, the CakeML correctness statement and Scheucher. Metadata-only or edition-comparison limits remain for the general books, Jungerman–Ringel, the CaDiCaL 2.0 entry and some final journal versions; this is not an audit of every cited proof. The genus-6 minimum-vertex bound is now derived in the article."
+      "limits": "All bibliography entries have source records in docs/SOURCES.md. Direct checks include the 2025 Bokowski–Kevin H. search, the published Arseneva definitions, Szilassi 1986, the CakeML correctness statement and Scheucher, and, for the works added in the revision of 1 December 2026, the technical report of Moki & Julio at a fixed commit and the arXiv versions of the two eight-face preprints and of the Pythagorean-triples and Schur-number-five papers. Metadata-only or edition-comparison limits remain for the general books, Jungerman–Ringel, the CaDiCaL 2.0 entry, Bokowski–Guedes de Oliveira 2000 and some final journal versions. This is not an audit of every cited proof. The genus-6 minimum-vertex bound is now derived in the article."
     }
   ]
 }

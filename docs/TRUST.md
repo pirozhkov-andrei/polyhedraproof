@@ -1,14 +1,19 @@
 # Trust and evidence
 
-The end-to-end claim has three obligations: the article's mathematical reduction
-(paper: cor:conditional), the exhaustive list of 59 maps (paper: thm:59), and checked
-refutations that cover every one of the 59 formulas (paper: thm:coverage, cor:treecover).
-**The complete computation has not been carried out.** [CLAIMS](CLAIMS.md) records evidence for
-individual obligations; [STATUS](../STATUS.md) says what is tested and what has not been
-done; [AUDITING](AUDITING.md) gives the verification procedure. This page explains what
-each piece of evidence establishes and what it does not; the normative statement of the
-guarantees and of the threat model is in the [SPECIFICATION](SPECIFICATION.md)
-(SPECIFICATION §1.4, §5).
+Theorem A of the article, the non-existence of a polyhedron with twelve pairwise adjacent faces
+under (H1)–(H3), rests on three obligations. They are the article's mathematical reduction
+(Corollary 9.3, paper: cor:conditional), the exhaustive list of 59 maps (Theorem 3.8,
+paper: thm:59), and checked refutations that cover every one of the 59 formulas (Theorem 9.9 and
+Corollary 9.11, paper: thm:coverage, cor:treecover). The article's table of what the result
+rests on splits them into six items (Section 11.6, paper: sub:restson). The third obligation was
+discharged by the computation of the 59 formulas, whose certificate is PROVED, and the [last
+section](#the-computation-of-the-59-formulas) applies this page to it.
+
+[CLAIMS](CLAIMS.md) records the evidence for each obligation, [STATUS](../STATUS.md) says what
+is tested and what has not been done, and [AUDITING](AUDITING.md) gives the verification
+procedure. This page explains what each piece of evidence establishes and what it does not. The
+normative statement of the guarantees and of the threat model is in the
+[SPECIFICATION](SPECIFICATION.md) (SPECIFICATION §1.4, §5).
 
 ## What establishes a leaf
 
@@ -78,21 +83,20 @@ so a cube has one CNF and one `cnf_sha256` (SPECIFICATION §3.3,
 Evidence is a graph of cubes, not a fixed partition. A cube is *closed* when it has a
 verified leaf attempt or a recorded split all of whose children are closed. A formula is
 proved when its **empty** cube is closed. Closing a nonempty requested root (a pilot root)
-settles only that region and leaves the formula open (paper: rem:pilotroot). The certifier
-selects the evidence deterministically: among the
-alternatives for a closed cube it takes the verified attempt with the smallest Ref, otherwise
-the closed split with the smallest `split_id`, so duplicate work, alternative splits and the
-order of the input files cannot change the result
-([decision 0010](decisions/0010-cube-evidence-graph.md)). The argument that a closed tree
-refutes its root is in the article (paper: thm:coverage, lem:closure); it is a written
-proof, and the software only implements its premises.
+settles only that region and leaves the formula open (Remark 9.12, paper: rem:pilotroot). The
+certifier selects the evidence deterministically: among the alternatives for a closed cube it
+takes the verified attempt with the smallest Ref, otherwise the closed split with the smallest
+`split_id`, so duplicate work, alternative splits and the order of the input files cannot change
+the result ([decision 0010](decisions/0010-cube-evidence-graph.md)). The argument that a closed
+tree refutes its root is in the article (Theorem 9.9 and Lemma 9.10, paper: thm:coverage,
+lem:closure); it is a written proof, and the software only implements its premises.
 
 `cubeproof certify` returns one of four verdicts. `PROVED`: every campaign formula's empty
 cube is closed and no valid model exists. `MODEL_FOUND`: a valid model exists. `OPEN`:
 neither. `INCONSISTENT`: a formula is both modelled and closed, which means that the
 computation contradicts itself, and it exits with an integrity failure. A model satisfies the
 clauses of its formula, which are necessary conditions only; it is not automatically a
-geometric realization (paper: rem:noconverse).
+geometric realization (Remark 9.4, paper: rem:noconverse).
 
 ## What a journal and a certificate attest
 
@@ -100,7 +104,7 @@ A journal is an append-only file of canonical JSON lines. Each record carries it
 (`self`), the hash of the previous record (`prev`) and a contiguous sequence number. A
 record of a verified leaf states that a checker accepted a proof with a given hash for a
 CNF with a given hash. A certificate is a recomputed summary of such statements. Be exact
-about the limits (paper: rem:attestation):
+about the limits (Remark 10.1, paper: rem:attestation):
 
 - The chain detects accidental edits and reordering. It is not a signature: it cannot
   authenticate who wrote a record, detect a removed tail by itself, or prevent wholesale
@@ -157,23 +161,55 @@ Two routes exist, both checked by a person who holds the evidence, not by the wr
    selected target is `HASH_MATCHED` exits 0, and a `--sample` verifies only its sample.
    [AUDITING](AUDITING.md) explains the choices.
 
-A campaign keeps no proofs in `transient` mode (the default) or `stream` mode: retaining every
-proof can dominate storage, about 76 TB for the 59 formulas by the pilot's estimate
-([decision 0011](decisions/0011-three-proof-modes.md),
-[STATUS](../STATUS.md#the-pilot-computation)). Strict reproduction rests on determinism of the
-pinned CaDiCaL under one execution profile. It is tested on the small workloads of the
-test-image tier, in file and stream modes, and the pilot's strict audit reproduced 50 proofs of
-twelve-face leaves on a second machine ([STATUS](../STATUS.md)); it is not a theorem for other
-versions or platforms. A strict audit that does not reproduce a proof reports `MISMATCH`, which
-has to be explained before the campaign is relied on; a new proof under another profile is
-reported separately as a reproof (SPECIFICATION §11.3).
+A campaign keeps no proofs in `transient` mode (the default) or `stream` mode, because retaining
+every proof can dominate storage. The proofs of the computation of the 59 formulas took 110 TB
+([decision 0011](decisions/0011-three-proof-modes.md)). Strict reproduction rests on the
+determinism of the pinned CaDiCaL under one execution profile. It is tested on the small
+workloads of the test-image tier, in file and stream modes. The author's strict audit of the
+computation also reproduced the proofs of 3,450 leaves on a processor type on which none of them
+had been computed ([STATUS](../STATUS.md#the-authors-recomputation-of-a-sample)). Determinism is
+not a theorem for other versions or platforms. A strict audit that does not reproduce a proof
+reports `MISMATCH`, which has to be explained before the campaign is relied on. A new proof under
+another profile is reported separately, as a reproof (SPECIFICATION §11.3).
+
+## The computation of the 59 formulas
+
+The campaign of the 59 formulas ran with release `v1.0.0` in proof mode `transient`
+([STATUS](../STATUS.md#the-computation)). This is what the sections above say about it.
+
+- **What the certificate establishes.** Both certifiers recompute the same certificate from the
+  59 published journals, with the verdict PROVED. For every formula it selects a cube tree with
+  the empty root, and every leaf of the tree carries an admitted record of a check by the pinned
+  cake_lpr. The certificate names the length and the final head of every journal, so its hash
+  fixes the journals against later change.
+- **What it attests without a recomputation.** Each of the 1,385,631 leaves counts through its
+  journal record, which is the attestation of the machine that made the check
+  (Remark 10.1, paper: rem:attestation). The proofs were deleted after the check, so
+  `verify-retained` does not apply. The way to verify a leaf independently of its record is to
+  recompute it.
+- **What has been recomputed.** The author ran strict audits of 3,450 leaves (50 of each formula
+  and 500 of the whole certificate) on another processor type. Every new proof was accepted and
+  had the recorded hash. Those leaves are verified anew, while for the others the audit is a
+  reproducibility check, not a verification. The seeds were chosen by the author.
+- **What else it rests on.** The reduction and the case list (written proofs and a published,
+  recomputed classification), the agreement of the encoder with the article (tests and a
+  reference written from the article, not a formal proof), the verification theorem of cake_lpr
+  with its execution assumptions, the two certifiers (which agree but are not formally verified)
+  and SHA-256. The article lists these items and how each is checked (Section 11.6,
+  paper: sub:restson), and [STATUS](../STATUS.md#what-the-result-rests-on) repeats the table.
+
+Anybody can remove the reliance on the original machines, for any part of the leaves, by
+recomputing them with the published software and data
+([AUDITING](AUDITING.md#the-campaign-of-the-59-formulas)).
 
 ## What is not claimed
 
-- No nonexistence result. The campaign has not been run for the 59 formulas
-  ([STATUS](../STATUS.md)).
+- No result outside the hypotheses (H1)–(H3), and none for other numbers of faces
+  ([STATUS](../STATUS.md#scope)).
+- No claim that the leaves of the computation outside the recomputed sample were checked again.
+  Each of them rests on its journal record.
 - No claim that a sample audit verifies unsampled leaves, that a journal is authentic, or
   that a bounded run which leaves a formula open says anything about satisfiability.
-- No measured cost of the computation over the 59 formulas: the pilot measured two, and the
-  estimate for the others is an extrapolation ([STATUS](../STATUS.md#the-pilot-computation)).
+- No formal verification of the reduction, the encoder or the certifiers. Only the checker is
+  formally verified.
 - No security against hostile workers (above).

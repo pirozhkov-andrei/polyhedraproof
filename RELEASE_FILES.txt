@@ -124,6 +124,7 @@ docs/decisions/0016-self-checksummed-journals.md
 docs/decisions/README.md
 docs/faces12/application.md
 docs/faces12/cli-reference.md
+docs/images/neighbourly-faces.png
 packages/cubeproof/LICENSE
 packages/cubeproof/README.md
 packages/cubeproof/native/.gitignore

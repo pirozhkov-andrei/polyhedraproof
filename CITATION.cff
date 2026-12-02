@@ -1,26 +1,26 @@
 cff-version: 1.2.0
 message: "Please cite the exact release and, for any computation, the campaign document it used."
 type: software
-title: "Polyhedraproof: a checked SAT pipeline for twelve pairwise-adjacent planar faces"
+title: "Polyhedraproof: the checked computation of a computer-assisted non-existence proof for twelve pairwise adjacent faces"
 authors:
   - family-names: Pirozhkov
     given-names: Andrei
     orcid: "https://orcid.org/0009-0008-6901-7843"
-version: 1.0.0
-date-released: 2026-10-19
+version: 1.0.1
+date-released: 2026-12-02
 doi: 10.5281/zenodo.23434449
 license: MIT
 repository-code: "https://github.com/pirozhkov-andrei/polyhedraproof"
 abstract: >-
-  Whether a polyhedron with twelve pairwise adjacent planar faces exists is an open question;
-  the tetrahedron and the Szilassi polyhedron are the only known polyhedra with every two
-  faces adjacent. This software encodes, as 59 CNF formulas, a necessary condition for such a
-  polyhedron under the accompanying article's surface and face-intersection hypotheses.
-  Given the article's reduction, checked refutations of all 59 formulas would prove
-  nonexistence in that class. The pipeline has every refuted case checked by the verified
-  LRAT checker cake_lpr. A pilot computation refuted the formulas of maps 1 and 2 in a
-  rehearsal campaign; this release does not include, and does not claim, the completed
-  computation.
+  The software of a computer-assisted proof that no polyhedron with twelve pairwise adjacent
+  planar faces exists under the accompanying article's surface and face-intersection hypotheses.
+  The tetrahedron and the Szilassi polyhedron are the only known polyhedra in which every two
+  faces share exactly one edge. The software encodes, as 59 CNF formulas, a necessary condition
+  for such a polyhedron and splits each formula into a recorded tree of cubes. It accepts a
+  refuted cube only when the formally verified LRAT checker cake_lpr accepts its proof, and two
+  independently written certifiers check that the refuted cubes cover every formula. With
+  release v1.0.0 the 59 formulas were refuted, with 1,385,631 checked leaves. The campaign, the
+  journals and the certificate are published as a dataset.
 keywords:
   - polyhedra
   - oriented matroids
@@ -31,12 +31,22 @@ keywords:
 # (docs/RELEASE.md, "Publishing"); the article's arXiv identifier goes below once it has one.
 references:
   - type: article
-    title: "Twelve pairwise adjacent faces: a chirotope reduction to Boolean unsatisfiability"
+    title: "Twelve pairwise adjacent faces: a chirotope reduction and a computer-assisted proof of non-existence"
     authors:
       - family-names: Pirozhkov
         given-names: Andrei
         orcid: "https://orcid.org/0009-0008-6901-7843"
-    notes: "The accompanying article, paper/faces12-en.tex of this release (CC BY 4.0)."
+    notes: "The accompanying article, paper/faces12-en.tex (CC BY 4.0), revision of 1 December 2026, which states and proves Theorem A."
+  - type: data
+    title: "Polyhedraproof campaign 1.0.0: the computation of the 59 formulas (journals, certificate, audit)"
+    authors:
+      - family-names: Pirozhkov
+        given-names: Andrei
+        orcid: "https://orcid.org/0009-0008-6901-7843"
+    doi: 10.5281/zenodo.24678754
+    date-released: 2026-11-30
+    license: CC-BY-4.0
+    notes: "The computation of the 59 formulas with release v1.0.0 (campaign 0f8b35ed…): the campaign, the 59 journals, the certificate, the author's audits and the commands that check them (STATUS.md)."
   - type: data
     title: "Polyhedraproof 1.0.0rc1 pilot: maps 1 and 2 (journal, certificates, evidence)"
     authors:
@@ -46,4 +56,4 @@ references:
     doi: 10.5281/zenodo.23464843
     date-released: 2026-10-19
     license: CC-BY-4.0
-    notes: "The pilot computation with release 1.0.0rc1: the campaign, journal, evidence, certificates and audit of a rehearsal campaign of the formulas of maps 1 and 2 (STATUS.md)."
+    notes: "The pilot computation with release 1.0.0rc1: the campaign, journal, evidence, certificates and audit of a rehearsal campaign of the formulas of maps 1 and 2, used to estimate the cost. It is not part of the result (STATUS.md)."

@@ -1,4 +1,4 @@
-% Twelve pairwise adjacent faces: a chirotope reduction to Boolean unsatisfiability.
+% Twelve pairwise adjacent faces: a chirotope reduction and a computer-assisted proof of non-existence.
 % Build:  pdflatex faces12-en && pdflatex faces12-en
 \pdfoutput=1 % arXiv: build with pdfLaTeX
 \documentclass[11pt,reqno]{amsart}
@@ -7,17 +7,20 @@
 \usepackage[utf8]{inputenc}
 \usepackage[english]{babel}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
 \usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{needspace}
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage[a4paper,margin=3.1cm]{geometry}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
 \usepackage{url}
 \hypersetup{
-  pdftitle={Twelve pairwise adjacent faces: a chirotope reduction to Boolean unsatisfiability},
+  pdftitle={Twelve pairwise adjacent faces: a chirotope reduction and a computer-assisted proof of non-existence},
   pdfauthor={Andrei Pirozhkov},
-  pdfsubject={A conditional reduction for neighbourly polyhedral surfaces},
-  pdfkeywords={polyhedral surfaces, oriented matroids, SAT, LRAT, reproducibility}
+  pdfsubject={Non-existence of a neighbourly polyhedral surface with twelve faces},
+  pdfkeywords={polyhedral surfaces, oriented matroids, SAT, LRAT, computer-assisted proof, reproducibility}
 }
 \emergencystretch=1em
 
@@ -31,6 +34,12 @@
 \newtheorem{hypothesis}[theorem]{Hypothesis}
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem{convention}[theorem]{Convention}
+\theoremstyle{plain}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{mainproposition}[maintheorem]{Proposition}
+\newcommand{\thmA}{\hyperlink{thmA}{Theorem~A}}
+\newcommand{\propB}{\hyperlink{propB}{Proposition~B}}
 
 \newcommand{\RR}{\mathbb{R}}
 \newcommand{\FF}{\mathbb{F}_2}
@@ -48,42 +57,35 @@
 
 \begin{document}
 
-\title[Twelve pairwise adjacent faces]{Twelve pairwise adjacent faces:\\ a chirotope reduction to Boolean unsatisfiability}
+\title[Twelve pairwise adjacent faces]{Twelve pairwise adjacent faces:\\ a chirotope reduction and\\ a computer-assisted proof of non-existence}
 
 \author[Twelve pairwise adjacent faces]{Andrei Pirozhkov}
 \thanks{Email: \href{mailto:pirozhkov.andrey.u@gmail.com}{\texttt{pirozhkov.andrey.u@gmail.com}}.
   ORCID: \href{https://orcid.org/0009-0008-6901-7843}{0009-0008-6901-7843}.}
-\date{17 October 2026}
+\date{1 December 2026}
 
 \subjclass[2020]{Primary 52B70; Secondary 52C40, 05C10, 68V15}
 \keywords{neighbourly polyhedra, oriented matroids, chirotopes, polyhedral realizability, SAT, verified proof checking}
 
 \begin{abstract}
-Can twelve planar faces form a closed surface in three-dimensional space with every
-pair sharing an edge? We turn this geometric existence question into explicit finite
-proof obligations and provide a workflow for checking a distributed computation.
-We require an embedded surface in $\RR^3$. Faces are simple planar disks with distinct supporting planes, and any two
-faces intersect in precisely one common edge. Such a surface is trivalent and has
-genus $6$. We reduce its existence to the satisfiability of one of $59$ explicit
-Boolean formulas, one for each orientable neighbourly map on twelve faces.
+We give a computer-assisted proof that no closed embedded polyhedral surface in $\RR^3$ consists
+of twelve faces that are simple planar polygonal disks with pairwise distinct supporting planes
+such that the intersection of any two faces is a single common edge of both. Such a surface would
+have genus $6$ and realize one of $59$ combinatorial maps.
 
-The reduction first puts a realization into general position without changing its
-combinatorics. The twelve supporting planes and the plane at infinity then define
-a uniform rank-$4$ chirotope on $13$ elements. Bracket signs encode necessary
-conditions for face simplicity, boundary-crossing parity and local vertex geometry.
-A reorientation gauge removes redundant signs. Each resulting formula has
-$5\,257$ variables and $52\,177$ clauses.
+We show that any realization can be moved into general position, and we encode necessary
+geometric conditions --- simplicity of the faces, the parity of boundary crossings and the local
+geometry at the vertices --- by the signs of the determinants formed by the twelve face planes
+and the plane at infinity, which form a uniform rank-$4$ chirotope. This yields $59$ explicit
+Boolean formulas, one for each map, whose unsatisfiability implies the theorem.
 
-We give the necessity proofs, recompute the $59$ combinatorial types, and describe
-exact geometric controls and a separate reference encoder. We prove that refuting
-every leaf of a finite tree of case splits rooted at the unrestricted formula refutes
-the formula. We also specify a protocol for producing LRAT refutations of such leaves,
-checking them with a formally verified checker, and verifying the computation
-independently by rechecking or recomputing its leaves.
-Unsatisfiability of all $59$ formulas would exclude a surface in the
-stated model. A complete set of refutations has not been obtained, so this
-non-existence conclusion remains conditional. Conversely, a satisfying assignment
-would not by itself establish geometric realizability.
+We refuted all $59$ formulas in a computer-assisted computation. It splits them into
+$1\,385\,631$ leaf cases, each closed by an LRAT refutation recorded as accepted by the formally
+verified checker \texttt{cake\_lpr}, and two separately written certifiers agree that the leaves
+cover every formula. The proof traces were not retained; the software, the journals and the
+coverage certificate are published (doi:10.5281/zenodo.24678754), so that any or all
+refutations can be regenerated and checked. We state the assumptions of the computation
+explicitly.
 \end{abstract}
 
 \maketitle
@@ -96,8 +98,11 @@ would not by itself establish geometric realizability.
 Call a closed surface in $\RR^3$ that is a finite union of planar polygons a \emph{polyhedral
 surface}, and call it \emph{neighbourly} when every two of its faces share an edge. The tetrahedron
 is neighbourly with four faces. Szilassi's toroidal polyhedron \cite{Szilassi1986} is neighbourly
-with seven. These are the only examples reported in \cite{ArsenevaEtAl2024}.
-We study the next combinatorially admissible case within the model specified below:
+with seven. These are the only examples reported in \cite{ArsenevaEtAl2024}. If two faces may
+share more than one edge, surfaces of genus $3$ with eight faces exist
+\cite{Mizhaev2026,RostVigh2026}: in both, eight pairs of faces share two edges. In the model
+specified below every two faces meet in exactly one edge, which excludes such examples. We study
+the next combinatorially admissible case of that model:
 
 \begin{quote}
 \textbf{Question.} Is there a closed embedded polyhedral surface in $\RR^3$ satisfying
@@ -113,12 +118,30 @@ $V=n(n-1)/3$ and
 A closed surface embedded in $\RR^3$ is orientable, so $g$ must be a non-negative integer, which
 happens exactly for $n\equiv 0,3,4,7\pmod{12}$. After $4$ and $7$ the next admissible value is
 $n=12$, with $V=44$, $E=66$ and genus $6$. That the corresponding \emph{combinatorial} objects exist
-in abundance is classical: by the Ringel--Youngs solution of the Heawood problem
+is classical: by the Ringel--Youngs solution of the Heawood problem
 \cite{RingelYoungs1968,Ringel1974}, the complete graph $K_n$ embeds in the orientable surface of genus
 $\lceil (n-3)(n-4)/12\rceil$, and when the unrounded quotient $(n-3)(n-4)/12$ is an integer --- exactly for
 these $n$ --- the embedding is a triangulation. The
 question is whether one of those combinatorial objects can be realized by flat faces in space
-without self-intersection.
+without self-intersection. For twelve faces there are $59$ combinatorial possibilities; we prove
+that none of them can be realized in the model specified below.
+
+\begin{maintheorem}[computer-assisted]\hypertarget{thmA}{}
+There is no closed embedded polyhedral surface in $\RR^3$ consisting of twelve simple planar
+polygonal disks with pairwise distinct supporting planes such that the intersection of any two of
+them is a single common edge of both.
+\end{maintheorem}
+
+In the terminology of Section~\ref{sec:polyhedra}, a surface as in \thmA{} is exactly a
+neighbourly polyhedron (Definition~\ref{def:polyhedron}) with twelve faces satisfying (H1)--(H3)
+of Hypothesis~\ref{hyp:H}: distinct supporting planes make the faces maximal planar pieces of the
+surface (the remark following Hypothesis~\ref{hyp:H}). So \thmA{} answers the Question negatively.
+
+The proof has two parts. Sections~\ref{sec:polyhedra}--\ref{sec:formula} reduce the Question to
+the unsatisfiability of $59$ Boolean formulas $\Phi_T$, one for each map $T$
+(Corollary~\ref{cor:conditional}). \propB{}, the computer-assisted part, states that all $59$
+formulas are unsatisfiable; Section~\ref{sec:status} reports the computation that establishes
+it, derives \thmA{}, and states exactly what the computation rests on.
 
 \subsection{What is known}
 Dualizing a neighbourly polyhedron with $12$ faces gives a triangulation of the orientable surface of
@@ -126,10 +149,13 @@ genus $6$ with $12$ vertices in which every two vertices are joined by an edge; 
 number of vertices for that surface: a triangulation with $v$ vertices has $3(v+10)$ edges,
 at most $\binom v2$, which forces $v\ge12$ (see \cite{JungermanRingel1980} for the general
 minimum-vertex theorem). Altshuler, Bokowski and Schuchert
-\cite{AltshulerBokowskiSchuchert1996} classified these: there are exactly $59$ combinatorial types,
-all orientable of genus $6$. They also proved several properties that a polyhedral realization would
-have to have, and left realizability open. Schewe \cite{Schewe2010} settled the realizability of the
-dual objects negatively: no triangulation of the genus-$6$ surface with $12$ vertices has a
+\cite{AltshulerBokowskiSchuchert1996} classified these triangulations: there are exactly $59$
+combinatorial types. They also proved several properties that a polyhedral realization would
+have to have, and left realizability open. For the dual objects, Bokowski and Guedes de Oliveira
+\cite{BokowskiGuedes2000} gave the first proof, by oriented matroids, that one of these
+triangulations has no polyhedral realization (see \cite[p.~24]{BokowskiKevin2025}), and Schewe
+\cite{Schewe2010} settled the question for all of them: no triangulation of the genus-$6$ surface
+with $12$ vertices has a
 polyhedral realization in $\RR^3$. His Theorem~1.1 follows from Proposition~1.2: none of the $59$
 types admits an acyclic uniform rank-$4$ oriented matroid \emph{admissible for that triangulation}.
 Admissibility excludes circuits witnessing an intersection of a triangle with a disjoint edge
@@ -139,67 +165,74 @@ Schewe's theorem does not answer our Question. Polyhedral realizability is not p
 combinatorial duality: his objects are $12$ \emph{points} carrying $44$ triangular faces, ours are
 $12$ \emph{planes} carrying $44$ trivalent vertices, and a realization of either does not provide a realization
 of the other by combinatorial duality alone. The general question --- which complete graphs occur as face-adjacency graphs of closed
-polyhedral surfaces --- is recorded as open in \cite{ArsenevaEtAl2024}, where the tetrahedron and the
-Szilassi polyhedron are named as the only known instances.
+polyhedral surfaces --- is recorded as open in \cite{ArsenevaEtAl2024}. \thmA{} settles the case of twelve
+faces within the conventions (H1)--(H3); it says nothing about larger numbers of faces, the
+next admissible one being $n=15$.
+
+Two computational attacks on the twelve-face question are known to us. Bokowski and Kevin~H.\
+(CodeParade) \cite[Sections~4 and~8.3]{BokowskiKevin2025} describe a numerical search for
+realizations of the $59$ dual types. It found no embedded realization and presents an
+intersecting example in Figure~38; this is a search result, not a non-existence proof, and the
+associated \textsf{NeighborlyPolyhedra} repository \cite{HackerPoet} documents further
+near-misses. Under (H1)--(H3), \thmA{} shows that no such realization exists. Moki and Julio
+\cite{MokiJulio2026}, in the second part of a computer-assisted study whose first version
+appeared on 28 September 2026, prove that a twelve-face polyhedron in which every two faces
+share exactly one edge has no non-trivial symmetry. Their method is close to ours: the signs of
+the determinants of the twelve face planes and the plane at infinity, the order of vertices
+along the lines of intersection, for some instances an orientation bit per face and at most one
+reflex corner per vertex, and SAT refutations with checked proofs. It differs in its scope and its
+tools: it adds the symmetry to the formulas and refutes $36$ symmetric instances, it encodes the chirotope by
+three-term Grassmann--Pl\"ucker relations and adds an explicit layer excluding edge--face
+contacts, and its DRAT proofs are checked by \texttt{drat-trim}; the asymmetric case is left
+open there. \thmA{} contains the conclusion of their Part~B for polyhedra satisfying (H1)--(H3)
+and removes the assumption of symmetry. The results of the present paper were obtained
+independently of that work.
 
 \subsection{Contribution}
-This paper gives an explicit reduction of the Question to a finite Boolean computation.
-The geometric necessity arguments are proved below; the topological and oriented-matroid
-facts used in them are identified by references. Specifically:
+This paper reduces the Question to a finite Boolean computation, carries the computation out,
+and so answers the Question negatively. The geometric arguments are proved below; the
+topological and oriented-matroid facts used in them are identified by references. The work has three parts.
 
 \begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
-\item \textbf{Case list.} Every neighbourly polyhedron with twelve faces realizes one of exactly $59$
-   neighbourly maps (Theorem~\ref{thm:59}). We recompute the list by an exhaustive search
-   over oriented triple systems; its size agrees with \cite{AltshulerBokowskiSchuchert1996}, and
-   its classes are, one by one, those of the published list \cite{LutzManifoldPage}.
-\item \textbf{General position.} Every realization may be perturbed into one in which no four of the
-   thirteen covectors (twelve face planes and the plane at infinity) are linearly dependent
-   (Theorem~\ref{thm:genpos}). The signs of the $\binom{13}{4}=715$ brackets are then defined and form a
-   uniform rank-$4$ chirotope.
-\item \textbf{A sign dictionary.} Every geometric predicate the argument needs --- the order of the
-   points marked on a line, betweenness inside an edge, the
-   turn at a corner, the parity of boundary crossings along a ray --- is an explicit Boolean
-   combination of bracket signs (Section~\ref{sec:dictionary}). The identities are exact, not
-   approximations.
-\item \textbf{Five layers of necessary conditions.} We define a CNF formula $\Phi_T$ for each map $T$
-   as the conjunction of five layers $S,H,A,B,I$ and a gauge, and prove that every general-position
-   realization of $T$, after the gauge normalization of Corollary~\ref{cor:gauge}, satisfies all of
-   them (Theorem~\ref{thm:necessity}). Layers $S$, $H$ and $A$ are
-   exactly the statement that the bracket signs form a uniform rank-$4$ chirotope, encoded through
-   $78$ linear orders rather than through $411\,840$ six-literal clauses; layers $B$ and $I$ are
-   geometric: the boundary polygon of each face is simple, the traversal orientation of each face is
-   the one its crossing parity forces, and no vertex carries two reflex corners.
-\item \textbf{Conditional non-existence.} If all $59$ formulas are unsatisfiable, the Question has a
-   negative answer (Corollary~\ref{cor:conditional}).
-\item \textbf{Coverage by cube trees.} A formula is unsatisfiable as soon as every leaf of a finite
-   tree of case splits rooted at the empty cube is refuted (Theorem~\ref{thm:coverage}); a refuted
-   tree rooted at a nonempty cube settles only that region (Remark~\ref{rem:pilotroot}).
-\item \textbf{Verification protocol.} We describe the discipline under which the refutations are to be
-   produced and checked, so that the eventual computational claim rests on a formally verified proof
-   checker \cite{TanHeuleMyreen2023} rather than on a solver's word, and so that a third party can
-   verify it by rechecking retained proofs or, without access to stored proofs, by recomputing any
-   or all of its leaves (Section~\ref{sec:protocol}).
+\item \textbf{A geometric reduction.} Every neighbourly polyhedron with twelve faces realizes one
+   of exactly $59$ neighbourly maps (Theorem~\ref{thm:59}); we recompute the list by an
+   exhaustive search and identify its classes, one by one, with those of the published list
+   \cite{LutzManifoldPage}. Every realization may be perturbed into general position
+   (Theorem~\ref{thm:genpos}), so that the signs of the $\binom{13}{4}=715$ brackets of the
+   twelve face planes and the plane at infinity form a uniform rank-$4$ chirotope. Every
+   geometric predicate the argument needs --- the order of points on a line, betweenness inside
+   an edge, the turn at a corner, the parity of boundary crossings along a ray --- is an exact
+   Boolean combination of bracket signs (Section~\ref{sec:dictionary}). This gives, for each map
+   $T$, a CNF formula $\Phi_T$: five layers $S,H,A,B,I$ and a gauge, satisfied by every
+   realization of $T$ (Theorem~\ref{thm:necessity}). Layers $S$, $H$ and $A$ say that the bracket
+   signs form a uniform chirotope, encoded through $78$ linear orders rather than $411\,840$
+   six-literal clauses; layers $B$ and $I$ say that each face boundary is simple, that each face
+   is traversed in the orientation its crossing parity forces, and that no vertex carries two
+   reflex corners. In the formulas, embeddedness enters only through these layers: that two
+   distinct faces meet nowhere but along their common edge is used only locally, at the vertices. If all $59$ formulas are
+   unsatisfiable, the Question has a negative answer (Corollary~\ref{cor:conditional}).
+\item \textbf{Checkable refutations.} A formula is unsatisfiable as soon as every leaf of a finite
+   tree of case splits rooted at the empty cube is refuted (Theorem~\ref{thm:coverage}). We
+   describe the discipline under which the leaves are refuted and recorded, so that no solver's
+   claim is accepted without a check by a formally verified proof checker
+   \cite{TanHeuleMyreen2023}, and the exact controls and the separate reference by which
+   the encoder is checked against this article (Section~\ref{sec:protocol}).
+\item \textbf{The computation.} All $59$ formulas are unsatisfiable (\propB{}): for each of them
+   a cube tree with the empty root was refuted, with $1\,385\,631$ leaves in all, and the
+   software, the journals and the certificate are published so that anyone can regenerate and
+   check any or all of the refutations (Section~\ref{sec:status}). With
+   Corollary~\ref{cor:conditional} this proves \thmA{}.
 \end{enumerate}
 
 \subsection{What is not claimed}\label{sub:notclaimed}
-The Boolean computation has \emph{not} been carried out. Theorem~\ref{thm:necessity} and
-Corollary~\ref{cor:conditional} are a reduction and a conditional statement; the Question remains
-open. Two further limitations are worth stating at the outset. First, only necessity is encoded: a
-satisfying assignment of some $\Phi_T$ would not produce a polyhedron, because the layers are
-necessary conditions and because a uniform chirotope need not be realizable over $\RR$. Second, the
-reduction is stated under the hypotheses (H1)--(H3) of Section~\ref{sec:polyhedra}, which are the
-regular polygonal-cell conventions used throughout this paper; dropping them --- allowing faces with holes, two faces to
-meet in more than one edge, or additional contacts between faces --- changes the object under study,
-and those variants are not settled by these $59$ formulas.
-
-A numerical search for the same twelve-face objects is described by Bokowski and
-Kevin~H.\ (CodeParade) \cite[Sections~4 and~8.3]{BokowskiKevin2025}. It found no embedded
-realization among the $59$ dual types and presents an intersecting example in Figure~38;
-this is a search result, not a non-existence proof. The associated
-\textsf{NeighborlyPolyhedra} repository \cite{HackerPoet} documents the search and further
-near-misses. Our approach instead gives finite necessary conditions whose certified
-unsatisfiability would imply non-existence. The cited 2025 paper leaves the twelve-face
-question unresolved.
+\thmA{} is stated under the hypotheses (H1)--(H3), the regular polygonal-cell conventions used
+throughout this paper; dropping them --- allowing faces with holes, two faces to meet in more
+than one edge, or additional contacts between faces --- changes the object under study, and
+those variants are not settled by these $59$ formulas (Section~\ref{sub:scope}). \thmA{} is
+computer-assisted: the LRAT proofs of the leaves were checked during the computation and then
+deleted, so a journal record of a refuted leaf is the attestation of the machine that wrote it
+(Remark~\ref{rem:attestation}). Section~\ref{sub:restson} states exactly what \propB{} rests on
+and how each part is checked.
 
 \subsection{Organization}
 Section~\ref{sec:polyhedra} fixes the hypotheses and proves the local facts: trivalence, the Euler
@@ -210,9 +243,11 @@ the sign dictionary. Sections~\ref{sec:chirotope} and \ref{sec:geometric} define
 layers, Section~\ref{sec:gauge} the gauge. Section~\ref{sec:formula} assembles the formula, states the
 reduction and proves that refuted trees of cases cover the formula, and Section~\ref{sec:protocol}
 describes the verification protocol.
-Section~\ref{sec:status} states precisely what remains to be done. Appendix~\ref{app:numbers} contains
-the numerical data, and
-Appendix~\ref{app:software} describes the accompanying software.
+Section~\ref{sec:status} states \propB{}, derives \thmA{} from it, reports the computation
+that establishes it, and states exactly what it rests on and what remains to be done.
+Appendix~\ref{app:numbers} contains
+the numerical data, including the computation formula by formula, and
+Appendix~\ref{app:software} describes the accompanying software and the published data.
 
 \subsection*{Acknowledgement of tooling}
 The accompanying implementation is written in Python with no runtime dependencies beyond the standard
@@ -574,7 +609,7 @@ concrete input data with a published list. Agreement of counts alone would not
 identify the maps. The orbit identity and the small-size controls test the
 implementation; they are not the completeness argument. The classification
 itself is an existing computational classification, not a new classification
-proved by the SAT computation proposed here.
+proved by the SAT computation reported in Section~\ref{sec:status}.
 
 \section{General position}\label{sec:genpos}
 
@@ -922,7 +957,7 @@ Lemma~\ref{lem:parity} is what removes the last free bit from the encoding. By L
 reflexness of a corner is a bracket expression \emph{up to} the unknown $s_f$; Lemma~\ref{lem:parity}
 computes one particular corner's reflexness from brackets alone, which determines $s_f$ and hence all
 eleven corners of that face. Without it, a formula could satisfy every other layer by flipping a
-face's orientation bit, and the encoded condition would be strictly weaker.
+face's orientation bit, and the encoded condition would be weaker.
 \end{remark}
 
 \section{The chirotope layers \texorpdfstring{$S$, $H$ and $A$}{S, H and A}}\label{sec:chirotope}
@@ -1175,7 +1210,7 @@ contain a designated \emph{gauge face} $\varphi$, completed by one bracket that 
 The completion is necessary, not cosmetic: the functionals of the $\binom{n}{3}$ brackets through a
 fixed element $\varphi$ all annihilate $(\gamma,\epsilon)=(1,\epsilon_\varphi{=}1,0,\dots,0)$, so they
 span only an $n$-dimensional space and can never form a basis. Twelve of the thirteen pinned brackets
-may contain $\varphi$; the thirteenth may not. Which basis is chosen affects the shape of the search
+may contain $\varphi$; the thirteenth must not. Which basis is chosen affects the shape of the search
 but not the theorem. The gauge is recorded as part of the
 formula's identity, because a formula with a different gauge is a different formula.
 \end{remark}
@@ -1396,9 +1431,9 @@ applies.
 
 \begin{remark}[A closed nonempty root settles only its region]\label{rem:pilotroot}
 For a nonempty cube $C_0$, a refuted cube tree with root $C_0$ shows only that no satisfying
-assignment of $\Phi$ satisfies $C_0$: a statement about one region of the search space. Pilot
-computations are of this kind. A pilot may, for instance, take as its root one case $U_c$ of a
-fixed decomposition, written as a cube, and refute a tree below it. That settles one of the $2^d$
+assignment of $\Phi$ satisfies $C_0$: a statement about one region of the search space. A
+preliminary computation may, for instance, take as its root one case $U_c$ of a fixed
+decomposition, written as a cube, and refute a tree below it. That settles one of the $2^d$
 cases and says nothing about the others; in particular it does not prove the formula. The
 implementation combines closed cubes into a refutation of $\Phi$ only as the leaves of a cube tree
 with the empty root --- for example all $2^d$ cases of one decomposition --- and then by
@@ -1422,7 +1457,7 @@ their own --- but the splits must be recorded, since coverage is a statement abo
 A statement of the form ``for each of the $59$ formulas, every leaf of a cube tree with the empty
 root is unsatisfiable'' is only as good as the evidence that each leaf was decided, and decided
 about the right formula. We state the discipline the accompanying implementation enforces, since
-it is part of what would have to be reproduced.
+it is part of what a reproduction has to repeat.
 
 The package \texttt{neighbourly} builds the formulas.
 \texttt{cubeproof} runs, records and certifies computations on fixed formulas;
@@ -1481,9 +1516,8 @@ execution choices do not change $\Phi_T$ or the coverage theorem.
   that remain open and one hash over the selected leaves. A second certifier, written independently
   from the specification, must produce the same result from the same journals. Agreement of two
   certifiers checks the evaluation of closure and the selection, not the honesty of the journals.
-\item[Independent verification] The default mode does not retain proofs. Their total size
-  depends on the eventual tree and solver runs; no storage estimate for a complete
-  computation is claimed. An attested leaf is verified again in one of two ways. Where a proof was retained,
+\item[Independent verification] The default mode does not retain proofs; in the computation of
+  Section~\ref{sec:status} the checked proofs amounted to about $110$ terabytes. An attested leaf is verified again in one of two ways. Where a proof was retained,
   the checker checks it again against the regenerated CNF, without the solver. Otherwise a second
   party recomputes the leaf: it regenerates the CNF and compares its hash with the record, runs the
   recorded solver again (or, for a leaf refuted by unit propagation, generates its proof again),
@@ -1493,7 +1527,8 @@ execution choices do not change $\Phi_T$ or the coverage theorem.
   still refutes the same leaf, but does not reproduce the recorded proof bytes. Either way
   the leaf is established anew, independently of the journal. Verifying a random sample of leaves
   tests the journals statistically and verifies only the leaves in the sample; verifying every
-  selected leaf of every formula repeats the computation and verifies it completely. Neither a
+  selected leaf of every formula re-establishes all leaf refutations, subject to the remaining
+  obligations in Section~\ref{sub:restson}. Neither a
   journal nor a proof is accepted without the corresponding check.
 \item[Exact controls and a reference encoder] The identities of Section~\ref{sec:dictionary} are
   checked against exact rational arithmetic on explicit plane configurations: random ones in general
@@ -1526,8 +1561,8 @@ verification theorem; the small C layer through which the verified machine code 
 files, and, when a proof is streamed, the pipe through which it arrives, lie outside that theorem;
 they are identified by the hashes recorded with each result. Formal verification of the checker does not discharge the
 first two levels. The solver need not be trusted to assert unsatisfiability: its proposed
-refutation is checked independently. The resulting theorem would nevertheless depend on the whole
-chain from geometry to the checked formulas.
+refutation is checked independently. \thmA{} nevertheless depends on the whole chain from
+geometry to the checked formulas (Section~\ref{sub:restson}).
 
 \begin{remark}[Attestation and verification are different guarantees]\label{rem:attestation}
 The splits of a cube tree need no trust: whether a recorded split is a split in the sense of
@@ -1542,41 +1577,240 @@ verifies every selected leaf of every one of the $59$ formulas; a sample verifie
 it selects.
 \end{remark}
 
-\section{Status, scope and what remains}\label{sec:status}
+\section{The computation and the proof of Theorem~A}\label{sec:status}
 
-\subsection{What has been done}
-The geometric and encoding lemmas, the reduction and the coverage statements are
-proved here. The case-list theorem uses the published classification, whose concrete
-representatives are also recomputed and compared with the published data. The enumeration of
-Theorem~\ref{thm:59} has been carried out and agrees in number with
-\cite{AltshulerBokowskiSchuchert1996} and class by class with \cite{LutzManifoldPage}. The encoder produces the $59$ formulas of
-Definition~\ref{def:formula}, and the finite identities are tested by machine:
-Theorem~\ref{thm:order}, Lemma~\ref{lem:onb} and Lemma~\ref{lem:turn} against exact arithmetic on
-random rational configurations, Lemma~\ref{lem:cutorder} exhaustively on all tournaments with at most
-seven elements, which also reproduces the counts of Appendix~\ref{app:numbers},
-Lemma~\ref{lem:onereflex} through the supplementary check of Remark~\ref{rem:octants}, and
-the gauge of Corollary~\ref{cor:gauge} by running all $2^{13}$ group elements and observing that they
-give the thirteen pinned brackets all $8\,192$ possible sign patterns within each orbit. The gauge
-selects one representative from each orbit; it does not identify the $8\,192$ patterns with
-different orbits. The tests of Lemmas~\ref{lem:onb} and~\ref{lem:turn} evaluate the encoder's own
-literals; the others check the identities independently of it. None of them replaces a proof given
-here.
+This section states the computational result, \propB{}, and derives \thmA{} from it
+(Section~\ref{sub:result}); it then describes the computation that establishes \propB{}
+(Sections~\ref{sub:campaign} and~\ref{sub:certificate}), the author's recomputation of a sample of
+it (Section~\ref{sub:audit}), the checks of the encoder (Section~\ref{sub:checks}), and, in one
+place, everything the result rests on and what has not yet been done
+(Section~\ref{sub:restson}). The campaign definition, the journals, the certificate and the
+audit are published as a dataset \cite{DataCampaign}, the software as \cite{Software};
+Appendix~\ref{app:software} gives the identifiers and the route by which they can be checked,
+and Appendix~\ref{sub:performula} the numbers formula by formula.
 
-\subsection{What has not been done}
-A complete set of checked refutations has not been obtained: for none of the $59$ formulas has a
-refuted cube tree with the empty root been recorded, let alone verified independently.
-Corollaries~\ref{cor:conditional} and~\ref{cor:treecover} therefore remain conditional: this paper
-does not settle the Question. Bounded pilot computations on restricted roots are not partial
-proofs of it beyond the regions they close (Remark~\ref{rem:pilotroot}). This version is a preprint
-of the reduction and of the protocol, released before the computation; the computation, and its
-independent verification, will be reported in a revised version. Clause counts and bounded tests do
-not provide a reliable estimate of the cost of all $59$ instances. Cube trees support parallel and
-resumable attempts, but timeouts, resource limits and unrefuted leaves must remain explicitly open
-in any campaign report.
+\Needspace{8\baselineskip}
+\subsection{The result}\label{sub:result}
 
-\subsection{Scope}
-The reduction is stated for polyhedra satisfying (H1)--(H3). Dropping (H1) to allow two faces to meet
-in more than one edge or in an isolated additional point, dropping (H2) to allow faces with holes, or
+For each of the $59$ representatives $T$ of the classes of Theorem~\ref{thm:59} shipped with the
+software (Section~\ref{sec:maps}), fix the formula $\Phi_T$ of Definition~\ref{def:formula}
+built by the encoder of release 1.0.0 with gauge face $1$. Its SHA-256 hash identifies it:
+Appendix~\ref{sub:performula} lists the prefixes, and the release pins the full hashes
+(Appendix~\ref{app:software}).
+Definition~\ref{def:formula} leaves some choices to the encoder --- the gauge face and gauge
+basis, the traversal of each link and the pinned corners --- and fixes the formula only together
+with them; the reference of Section~\ref{sec:protocol} checks the encoder's choices against the conditions this article states for them, and
+Theorem~\ref{thm:necessity} holds for every choice that meets those conditions.
+
+\begin{mainproposition}[computer-assisted]\hypertarget{propB}{}
+All $59$ formulas $\Phi_T$ fixed above are unsatisfiable.
+\end{mainproposition}
+
+\propB{} is
+established by a finite computation: for each $T$, a cube tree with the empty root
+whose leaves were each refuted by an LRAT proof checked by \texttt{cake\_lpr}
+(Section~\ref{sub:certificate}). It holds under the implementation and execution assumptions
+listed in Section~\ref{sub:restson}.
+
+\begin{proof}[Proof of \thmA{}]
+By the remark following Hypothesis~\ref{hyp:H}, a surface as in \thmA{} is a neighbourly
+polyhedron with twelve faces
+satisfying (H1)--(H3): its faces are simple disks (H2) with distinct supporting planes (H3), hence
+maximal planar pieces of the surface, and any two of them intersect in a single common edge
+(H1). By \propB{} the hypothesis of Corollary~\ref{cor:conditional} holds, and
+Corollary~\ref{cor:conditional} gives the claim. Its proof follows such a polyhedron through
+Theorem~\ref{thm:59}, Lemma~\ref{lem:bridge}, Theorem~\ref{thm:genpos},
+Corollary~\ref{cor:gauge} and Theorem~\ref{thm:necessity} to a satisfying assignment of some $\Phi_T$.
+\end{proof}
+
+Large SAT-based proofs have been handled similarly before: the proof of the Boolean Pythagorean
+triples problem, about $200$ terabytes, was validated but not distributed, and its published cube
+files allow it to be regenerated \cite{HeuleKullmannMarek2016}; the proof of Schur number five,
+about two petabytes, was certified with a formally verified checker \cite{Heule2018}.
+
+\subsection{The campaign}\label{sub:campaign}
+The computation was a single campaign, created with release 1.0.0 of the
+accompanying software. The campaign fixes the $59$ formulas by the SHA-256 hashes of their DIMACS
+texts, which are the hashes pinned in the release and reproduced by its encoder; it admits only
+acceptances by one checker binary, named by its hash; and it fixes the policy described next. The
+solver was CaDiCaL \cite{BiereEtAl2024}, version 3.0.1 of its release, run with the options
+\texttt{-q -{}-lrat}; the checker was \texttt{cake\_lpr} \cite{TanHeuleMyreen2023}. The workers
+ran the release image of the software: each journal records, at its start and at every
+resumption, the hashes of the package, solver and checker of that image, though not the digest
+of the image itself. The full identifiers are listed in Appendix~\ref{app:software}.
+
+The empty cube of each formula was split on twelve variables chosen by the proof-prefix
+heuristic of Section~\ref{sub:cases}, which gives $4\,096$ root cases per formula. An attempt on a
+leaf gave the solver a wall-clock limit of $900$ seconds on a root case and $300$ seconds on a
+deeper cube, and one gibibyte of memory; it capped the proof at four gibibytes and gave the
+checker a wall-clock limit of the larger of $600$ seconds and $60$ seconds per started
+$100$ megabytes of proof. An attempt that ran out of
+time was not repeated: its cube was split and the children were attempted. There were
+$76\,265$ such splits: $76\,260$ took four variables chosen by the bounded look-ahead heuristic
+and one took three, because the look-ahead reached its time budget; the remaining four, made after the
+look-ahead had failed or exhausted its budget, took four variables by a fixed fallback rule of
+the implementation. As noted in Section~\ref{sub:cases}, these choices affect the cost only.
+
+Each formula was assigned to one worker, which kept one journal. The $59$ workers ran from
+19 November 2026, 17:14 UTC, to 28 November 2026, 22:53 UTC, on rented cloud machines, most of
+them preemptible, and on one laptop; a worker that was interrupted or moved resumed from its
+journal, and the journals record $92$ such restarts. An attempt interrupted in this way left no
+record and was made again after the restart; no leaf has more than one recorded attempt. The
+journals name the processor model of
+every attempt: AMD EPYC 9655 ($27\,676$ CPU hours of solver and checker), EPYC 9V74
+($3\,406$), EPYC 9754 ($1\,903$), EPYC 9R14 ($1\,182$) and AMD Ryzen 7 7840HS ($58$).
+
+Before the campaign, a pilot with release 1.0.0rc1 had refuted the formulas of maps $1$ and $2$
+from their empty roots, in a separate campaign, to estimate the cost \cite{DataPilot}. It left the
+other $57$ formulas untouched, and nothing below uses it.
+
+\subsection{The certificate and the proof of Proposition~B}\label{sub:certificate}
+The two certifiers of Section~\ref{sec:protocol} read the $59$ journals and wrote byte-identical
+certificates. Their verdict is that every formula is proved: for each of the $59$ formulas the
+empty cube is closed. The selected cube trees have $1\,385\,631$ leaves and $76\,324$ splits, the
+$59$ root splits and the $76\,265$ below them, and the largest leaf cube has $56$ literals. Of the
+leaves, $1\,094\,080$ were refuted by proofs that CaDiCaL produced and $291\,551$ by unit
+propagation, with a generated proof (Section~\ref{sec:protocol}); for each of these proofs the
+journal records its acceptance by the admitted checker. The certificate reports no open cube, no
+satisfying assignment, no inconsistency and no check by any other checker. It also names, for
+each journal it reads, its number of records, its length in bytes and its final head, so that the
+hash of the certificate file (Appendix~\ref{app:software}) fixes the journals, as
+Section~\ref{sec:protocol} requires. The journals hold $1\,538\,548$ records, among them
+$1\,461\,896$ attempts: the refutations and the $76\,265$ attempts that ran out of time,
+$76\,241$ on solver time and $24$ on checker time. Solver and checker used $34\,225$ CPU hours
+over all attempts, $24\,878$ of them on the refuted leaves; the longest refuted leaf took
+$1\,201$ CPU seconds.
+
+\begin{proof}[Proof of \propB{}]
+The proof uses items (iii)--(vi) of Section~\ref{sub:restson} and the hash assumption stated
+there. By Theorem~\ref{thm:coverage}(b) it suffices to have, for each representative $T$, a cube
+tree with the empty root that is refuted for $\Phi_T$. By (iii), the formula that the campaign
+pins for $T$ by its hash is $\Phi_T$. For each $T$ the certificate selects a cube tree with the
+empty root from the recorded splits and refutations, as in Lemma~\ref{lem:closure}; by (v), its
+splits are splits in the sense of Definition~\ref{def:cube}, and each of its leaves $L$ carries an
+admitted record. Such a record attests that the \texttt{cake\_lpr} binary named by the campaign
+accepted an LRAT refutation of the CNF whose hash the certifiers recompute from $\Phi_T$ and $L$,
+that is, of the CNF of $\Phi_T\wedge L$. By (vi) that check took place, and by (iv), through the
+verification theorem of \texttt{cake\_lpr} \cite{TanHeuleMyreen2023}, $\Phi_T\wedge L$ is then
+unsatisfiable. Hence each of the $59$ trees is refuted.
+\end{proof}
+
+The computational step of this proof is the set of accepted checks of the leaves. Each was made
+once, during the campaign, by the machine that recorded it, and its proof was then deleted; this
+is why item (vi) is needed.
+
+\subsection{Recomputation of a sample by the author}\label{sub:audit}
+On 29 November 2026 the author recomputed $3\,450$ distinct leaves on a rented machine with an
+AMD EPYC 7B12 processor, a processor type on which none of the leaves had been computed, with the
+same release image: $50$ refuted leaves of the journal of each formula, and $500$ further leaves
+drawn from all the leaves of the certificate, which the same software derived again from the
+$59$ journals. Each sample consists of the leaves with the smallest values of a hash of a seed
+and the leaf's identity, a pseudo-random choice determined by the seed; the seeds were chosen by
+the author and are published with the data.
+
+The audit used strict reproduction in the sense of Section~\ref{sec:protocol}. For each selected
+leaf it regenerated the CNF from the formula and the cube and compared its hash with the record;
+it produced a new proof, by running the recorded solver binary with the recorded options and no
+time limit for the $2\,877$ leaves refuted by CaDiCaL, and by regenerating the proof for the
+$573$ leaves refuted by unit propagation; it had \texttt{cake\_lpr} check the new proof; and it
+compared the hash of the new proof with the hash in the journal. For all $3\,450$ leaves the new
+proof was accepted and its hash equals the recorded one.
+
+The refutations of these $3\,450$ leaves are thereby established anew, without relying on the
+original records, although with the same software, the author's choice of seeds and the
+author's machine. The audit checks reproducibility for the selected leaves and provides only
+sample-based evidence about the campaign as a whole. It does not verify any unselected leaf
+and cannot rule out even a single false record. Nor does it bear on the geometric reduction
+or the encoder. An audit with a seed chosen by someone else would
+be independent of the author's choices, and a complete recomputation, about $25\,000$ CPU hours
+on the campaign's processors (Section~\ref{sub:campaign}), would independently re-establish all
+leaf refutations.
+
+\subsection{Machine checks of the reduction and the encoder}\label{sub:checks}
+The geometric and encoding lemmas, the reduction and the coverage statements are proved here.
+The case-list theorem uses the published classification, whose concrete representatives are
+also recomputed and compared with the published data. The enumeration of Theorem~\ref{thm:59}
+has been carried out and agrees in number with \cite{AltshulerBokowskiSchuchert1996} and class by
+class with \cite{LutzManifoldPage}. The encoder produces the $59$ formulas, whose agreement with
+Definition~\ref{def:formula} is checked as described in Section~\ref{sec:protocol}, and the
+finite identities are tested by machine: Theorem~\ref{thm:order}, Lemma~\ref{lem:onb} and
+Lemma~\ref{lem:turn} against exact arithmetic on random rational configurations,
+Lemma~\ref{lem:cutorder} exhaustively on all tournaments with at most seven elements, which also
+reproduces the counts of Appendix~\ref{app:numbers}, Lemma~\ref{lem:onereflex} through the
+supplementary check of Remark~\ref{rem:octants}, and the gauge of Corollary~\ref{cor:gauge} by
+running all $2^{13}$ group elements and observing that they give the thirteen pinned brackets
+all $8\,192$ possible sign patterns within each orbit. The gauge therefore leaves
+exactly one assignment in each orbit that satisfies the gauge clauses. The tests of
+Lemmas~\ref{lem:onb} and~\ref{lem:turn} evaluate the encoder's own literals; the others check
+the identities independently of it. As a positive control, the realizations with four and seven
+faces satisfy every clause of the formulas that the same encoder builds for their maps, under
+relabellings, changes of gauge face and perturbations into general position. None of these
+checks replaces a proof given here.
+
+\subsection{Verification and trust boundary}\label{sub:restson}
+\thmA{} rests on items (i) and (ii) below, through Corollary~\ref{cor:conditional}, and on
+\propB{}; \propB{} rests on items (iii)--(vi). For each item the table states what must hold, how
+it is checked, and what lies outside those checks.
+
+\begingroup\def\theHtable{trust}% its own PDF anchor, not table.1
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.265\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.235\textwidth}@{}}
+\toprule
+item & what must hold & how it is checked & outside the checks\\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{(continued)}\\
+\toprule
+item & what must hold & how it is checked & outside the checks\\
+\midrule
+\endhead
+(i) reduction & the proofs of Sections~\ref{sec:polyhedra}--\ref{sec:formula}, with the cited
+facts from topology and oriented matroids & written proofs in this paper & not formalized in a proof
+assistant\\
+(ii) case list & Theorem~\ref{thm:59}: the classification of
+\cite{AltshulerBokowskiSchuchert1996}, itself computational & our exhaustive recomputation; a
+program check of explicit bijections with \cite{LutzManifoldPage} & the classification and our
+enumeration program\\
+(iii) formulas & the encoder emits $\Phi_T$ of Definition~\ref{def:formula}; the campaign used
+the pinned hashes & exact controls, the reference written from this article, positive controls
+(Sections~\ref{sec:protocol}, \ref{sub:checks}); certifiers recompute every leaf CNF hash & the
+encoder is tested, not formally verified\\
+(iv) checker & an accepted LRAT refutation proves its CNF unsatisfiable & verification theorem of
+\texttt{cake\_lpr} \cite{TanHeuleMyreen2023}; the binary is built from the verified assembly
+\texttt{cake\_lpr.S} at a pinned commit (Appendix~\ref{app:software}) & its execution
+assumptions, the C input layer, the assembler and linker, the operating system\\
+(v) coverage & the certifiers evaluate closure and select the trees correctly & two separately
+written certifiers sharing no code agree byte for byte & not formally verified; both written
+within this project\\
+(vi) attestations & each admitted record reports a check that took place on the CNF it names and
+was executed correctly & journal heads fixed by the certificate (against later alteration, not false records); the
+author's recomputation of
+$3\,450$ leaves (Section~\ref{sub:audit}) & all other leaves, on the campaign's machines, among
+them a consumer laptop\\
+\bottomrule
+\end{longtable}
+\addtocounter{table}{-1}% the uncaptioned trust table does not take a number
+\endgroup
+
+Formulas, cubes, CNFs and proofs are identified by their SHA-256 hashes, so all of the above
+also assumes that no two of the objects involved collide under SHA-256. The solver need not be
+trusted. In the terms of Section~\ref{sec:protocol}, items (i) and (ii) are mathematical
+obligations, items (iii) and (v) implementation obligations and item (iv) the checker; item (vi)
+concerns the execution of the computation. A complete independent recomputation of the leaves
+would replace reliance on the original executions in item (vi) by newly checked refutations,
+subject to the assumptions of the new checking environment; it would leave items (i)--(v) as they are.
+
+The following has not been done. Only the author's sample of leaves has been recomputed, not all
+of them. The reduction has not been formalized in a proof assistant, and neither the encoder nor
+the certifiers are formally verified. Recomputing any or all of the leaves needs only the
+published software and data (Appendix~\ref{app:software}).
+
+\subsection{Scope}\label{sub:scope}
+\thmA{} and the reduction are stated for polyhedra satisfying (H1)--(H3). Dropping (H1) to allow
+two faces to meet
+in more than one edge, as in the eight-face examples of \cite{Mizhaev2026,RostVigh2026}, or in an
+isolated additional point, dropping (H2) to allow faces with holes, or
 allowing self-intersections, changes the object: vertices of degree exceeding three become possible,
 the case list of Theorem~\ref{thm:59} no longer applies, and the $59$ formulas say nothing about those
 variants. Statements made here for general $n$, such as Proposition~\ref{prop:euler} and
@@ -1658,15 +1892,159 @@ corner bit, are split into three-term ones with fresh variables; any assignment 
 splitting changes neither the models nor the necessity argument. For the first map of the shipped list
 the DIMACS text has $5\,257$ variables and $52\,177$ clauses.
 
+\subsection{The computation formula by formula}\label{sub:performula}
+Map $k$ is the $k$-th map of the list shipped with the software, and its formula is identified
+here by the first sixteen hexadecimal digits of its SHA-256 hash. For each formula the table gives
+the leaves of the selected cube tree and, among them, those refuted by unit propagation; its
+splits, including the root split; the largest number of literals in a leaf cube; the CPU time of
+solver and checker over all attempts, in hours; and that of the longest refuted leaf, in seconds.
+The first four numeric columns are read from the certificate, the last two from the journals.
+The last row gives sums, computed before rounding, and in the columns max~$|C|$ and longest the
+maxima. The CPU times mix the processor types of Section~\ref{sub:campaign} and are not a benchmark. The
+formulas of maps $12$ and $26$ needed no split below the root: each of their $4\,096$ root cases
+was refuted at the first attempt.
+
+{\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\begin{longtable}{@{}rlrrrrrr@{}}
+\caption{The computation formula by formula.}\\
+\toprule
+$k$ & formula & leaves & unit & splits & max $|C|$ & CPU h & longest (s)\\
+\midrule
+\endfirsthead
+\multicolumn{8}{@{}l}{\textsc{Table \thetable} (continued)}\\
+\toprule
+$k$ & formula & leaves & unit & splits & max $|C|$ & CPU h & longest (s)\\
+\midrule
+\endhead
+1 & \texttt{f23cd5a8a2acea32} & 12\,766 & 2\,030 & 579 & 32 & 262.0 & 988\\
+2 & \texttt{99bb3c0efbc90d99} & 15\,691 & 3\,699 & 774 & 44 & 303.4 & 1\,002\\
+3 & \texttt{571180532868df53} & 21\,901 & 6\,478 & 1\,188 & 36 & 509.2 & 1\,000\\
+4 & \texttt{49d23ce516a510dc} & 4\,786 & 46 & 47 & 20 & 151.7 & 989\\
+5 & \texttt{32ac1f427c94fdc9} & 9\,016 & 232 & 329 & 20 & 432.2 & 997\\
+6 & \texttt{784494b593f6e41f} & 21\,781 & 7\,426 & 1\,180 & 40 & 461.1 & 998\\
+7 & \texttt{5f202385d4a3bea1} & 24\,961 & 2\,887 & 1\,392 & 44 & 554.8 & 999\\
+8 & \texttt{d57f406f302f549a} & 32\,281 & 10\,754 & 1\,880 & 36 & 702.5 & 1\,021\\
+9 & \texttt{fb31d98de74ee191} & 32\,371 & 3\,101 & 1\,886 & 32 & 1\,000.2 & 1\,004\\
+10 & \texttt{b018badeaedd6f8c} & 6\,961 & 435 & 192 & 20 & 347.5 & 1\,013\\
+11 & \texttt{d6ccda617b2cd3d6} & 5\,536 & 320 & 97 & 24 & 161.0 & 999\\
+12 & \texttt{239081bcec33230b} & 4\,096 & 0 & 1 & 12 & 187.0 & 747\\
+13 & \texttt{d9bb24cb842d8c62} & 15\,091 & 2\,110 & 734 & 36 & 313.5 & 994\\
+14 & \texttt{ba5bf659538cbec2} & 4\,306 & 0 & 15 & 16 & 155.1 & 1\,004\\
+15 & \texttt{d9a03fa20dc082d4} & 6\,601 & 597 & 168 & 28 & 191.1 & 1\,008\\
+16 & \texttt{add116785d8f38d3} & 11\,551 & 1\,644 & 498 & 44 & 206.9 & 998\\
+17 & \texttt{d62fd4947d48d592} & 36\,721 & 8\,384 & 2\,176 & 40 & 764.1 & 1\,015\\
+18 & \texttt{6ad7580272d4a2c9} & 4\,726 & 100 & 43 & 20 & 128.2 & 1\,015\\
+19 & \texttt{a92899cdbeef4f4b} & 13\,126 & 2\,045 & 603 & 24 & 434.6 & 1\,002\\
+20 & \texttt{ae8792425ebf05e9} & 12\,871 & 3\,496 & 586 & 36 & 262.1 & 993\\
+21 & \texttt{b79e796c5cdffdac} & 17\,506 & 1\,847 & 895 & 36 & 419.9 & 1\,001\\
+22 & \texttt{30964552a8e8f616} & 8\,806 & 1\,679 & 315 & 20 & 364.5 & 990\\
+23 & \texttt{7fb19252e807e02f} & 30\,196 & 5\,705 & 1\,741 & 32 & 793.5 & 1\,013\\
+24 & \texttt{88ccecef9020f69e} & 45\,136 & 9\,269 & 2\,737 & 48 & 914.8 & 1\,010\\
+25 & \texttt{71a4e2b2e3ed602d} & 54\,091 & 12\,584 & 3\,334 & 40 & 1\,148.7 & 1\,003\\
+26 & \texttt{d9851021a7f91600} & 4\,096 & 0 & 1 & 12 & 106.9 & 810\\
+27 & \texttt{a76104c4809de22e} & 8\,266 & 258 & 279 & 24 & 299.1 & 992\\
+28 & \texttt{349cc51a2ce5245a} & 17\,461 & 3\,939 & 892 & 36 & 407.7 & 1\,201\\
+29 & \texttt{a8214bb36f7dfe44} & 13\,486 & 3\,113 & 627 & 24 & 456.7 & 1\,006\\
+30 & \texttt{39fed1af2e5acd47} & 22\,186 & 5\,166 & 1\,207 & 44 & 448.2 & 989\\
+31 & \texttt{1a031acf1492125e} & 30\,803 & 5\,447 & 1\,782 & 36 & 856.0 & 1\,058\\
+32 & \texttt{68a6f9e5e4c5c7a9} & 5\,806 & 26 & 115 & 24 & 236.1 & 999\\
+33 & \texttt{eafb7f10e4d7490c} & 14\,506 & 1\,679 & 695 & 40 & 315.9 & 992\\
+34 & \texttt{1ca5d8e29a6fae79} & 35\,941 & 12\,579 & 2\,124 & 40 & 738.7 & 985\\
+35 & \texttt{2a2a6f952d75df7d} & 6\,661 & 149 & 172 & 24 & 221.0 & 992\\
+36 & \texttt{15cc2f78e4937eca} & 19\,591 & 3\,552 & 1\,034 & 28 & 661.5 & 1\,019\\
+37 & \texttt{153467944ad83bce} & 10\,636 & 553 & 437 & 24 & 414.5 & 1\,005\\
+38 & \texttt{9ab5e964f61b1aa5} & 30\,571 & 5\,681 & 1\,766 & 36 & 850.0 & 1\,014\\
+39 & \texttt{d4705bff5992144e} & 41\,011 & 13\,558 & 2\,462 & 44 & 858.6 & 997\\
+40 & \texttt{c38f4639feeb9849} & 8\,686 & 840 & 307 & 28 & 245.5 & 990\\
+41 & \texttt{432dd49e0c74749d} & 87\,316 & 27\,791 & 5\,549 & 56 & 1\,775.7 & 1\,003\\
+42 & \texttt{0752fb6cf4f08c11} & 14\,521 & 2\,702 & 696 & 32 & 399.4 & 1\,013\\
+43 & \texttt{2089b5ef1412eed7} & 47\,701 & 12\,747 & 2\,908 & 48 & 1\,019.7 & 998\\
+44 & \texttt{0445ff6e12da0f8a} & 28\,111 & 2\,914 & 1\,602 & 24 & 980.5 & 1\,025\\
+45 & \texttt{a54b9b340833fd20} & 25\,801 & 8\,323 & 1\,448 & 40 & 480.9 & 1\,001\\
+46 & \texttt{efe9710c0827b138} & 56\,761 & 11\,287 & 3\,512 & 48 & 1\,166.2 & 991\\
+47 & \texttt{09852c42acc27b89} & 26\,086 & 1\,544 & 1\,467 & 24 & 896.1 & 1\,017\\
+48 & \texttt{81aaabd2f2dcd1ff} & 17\,011 & 1\,589 & 862 & 40 & 388.0 & 1\,002\\
+49 & \texttt{ec87190cb76c99d5} & 30\,391 & 4\,495 & 1\,754 & 28 & 851.8 & 1\,024\\
+50 & \texttt{75617f1095682db8} & 39\,436 & 7\,870 & 2\,357 & 40 & 840.4 & 979\\
+51 & \texttt{a6eeec569539212f} & 17\,926 & 2\,103 & 923 & 32 & 524.1 & 1\,029\\
+52 & \texttt{6a6ca9b3b1f5e243} & 31\,366 & 4\,519 & 1\,819 & 36 & 728.5 & 998\\
+53 & \texttt{becb44f387941691} & 4\,756 & 26 & 45 & 20 & 287.0 & 1\,002\\
+54 & \texttt{988de8866f06638d} & 30\,721 & 11\,637 & 1\,776 & 32 & 778.7 & 1\,033\\
+55 & \texttt{69bbd78c83565d87} & 6\,676 & 771 & 173 & 28 & 130.3 & 998\\
+56 & \texttt{e707fcfd6c2ee011} & 54\,901 & 18\,095 & 3\,388 & 36 & 1\,246.3 & 1\,002\\
+57 & \texttt{23b9327340e0b7ab} & 20\,626 & 3\,167 & 1\,103 & 40 & 437.0 & 1\,003\\
+58 & \texttt{fcb9a46a557ded6c} & 42\,736 & 11\,400 & 2\,577 & 36 & 1\,020.0 & 1\,003\\
+59 & \texttt{83a90e2aa271ee40} & 80\,206 & 15\,163 & 5\,075 & 36 & 1\,988.6 & 1\,058\\
+\midrule
+ & all & 1\,385\,631 & 291\,551 & 76\,324 & 56 & 34\,225.4 & 1\,201\\
+\bottomrule
+\end{longtable}
+}
+
+\Needspace{10\baselineskip}
 \section{The accompanying software}\label{app:software}
 
 The software is published in the repository
 \begin{center}
 \url{https://github.com/pirozhkov-andrei/polyhedraproof}
 \end{center}
-This revision of the article was released with version 1.0.0rc1 of the software, under the tag
-\texttt{v1.0.0rc1}; the source archive of that release holds the article, the code, the data and the
-tests referred to here. The implementation is written in Python, needs nothing beyond the standard
+and archived as \cite{Software}. The first version of this article, of 17 October 2026 and titled
+\emph{Twelve pairwise adjacent faces: a chirotope reduction to Boolean unsatisfiability}, was
+released with version 1.0.0rc1 of the software, and release 1.0.0 contains it unchanged. The
+computation of Section~\ref{sec:status} was run with release 1.0.0, under the tag
+\texttt{v1.0.0}; the source archive of that release holds the code, the data and the tests
+referred to here, and its release image is the one listed below. This revision changes the
+article only: it adds \thmA{} and \propB{} and reports the computation. It keeps the numbers of
+the sections and of the numbered statements of the first version; only the subsections of
+Section~\ref{sec:status} and Appendix~\ref{sub:performula} are new or renumbered, Section~\ref{sec:status}
+is retitled and Table~1 is new. Release 1.0.1 of the software contains this revision; its code
+is that of release 1.0.0 apart from version numbers. A strict recomputation of the leaves of
+the computation must use the release image of 1.0.0, as in Section~\ref{sub:audit}.
+
+\subsection*{Identifiers and how to check the computation}
+The data of the computation are published as \cite{DataCampaign}, with a description of each
+file and the commands that check it. The identifiers needed are the campaign identifier and the
+SHA-256 hashes of the certificate file, of the two programs and of the release image file:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+campaign & \texttt{0f8b35ed0805b2df8100ea5745998f9e636fe1194a2299db2ee44472179dda2f}\\
+certificate & \texttt{1e82e2ff89325645969fd9ca9c94ead9285bf0559310dec5c225e4be3513fa84}\\
+\texttt{cake\_lpr} & \texttt{6526bd1462cfdaaa36662ebc87faa9dad7db330b6b3f9b8c175a7852a0e6eedd}\\
+CaDiCaL 3.0.1 & \texttt{c3a77cbc3a354106b0cf0d710aae00d433a8250ba06805d5794b7b07991be7f4}\\
+release image & \texttt{547a5556f7578fda63e210d61a4370b585fdf94eecb3565baf9a4c847dbe1dc4}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The checker binary is built in the release image from the repository
+\url{https://github.com/tanyongkiam/cake_lpr} at commit \texttt{a36874a8b750}, by assembling its
+verified machine code \texttt{cake\_lpr.S} with its C input layer \texttt{basis\_ffi.c}; the
+image keeps both sources, whose hashes the release pins, and the solver is built from CaDiCaL at
+commit \texttt{c60730422e75}. The hashes of the $59$ formulas begin as listed in
+Appendix~\ref{sub:performula}; the release
+pins them in full, and its command \texttt{faces12-campaign formulas -{}-check} regenerates the
+formulas and compares them. The route from this article to a check runs as follows; all steps run
+on Linux x86-64 with Docker, except the independent certifier, which needs only Python 3.10 or later,
+and the procedure may be stopped after any step.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item Verify the files of the dataset against its list of SHA-256 hashes.
+\item Load the release image of release 1.0.0 \cite{Software}, compare its hash with the one
+  above, and run its self-check.
+\item Recertify: build the evidence package of the $59$ journals with the release image, which runs
+  the certifier and must reproduce the verdict and the certificate hash above (hours, at least
+  $16$ gigabytes of memory); and run the independent certifier, one Python file of the source
+  archive, which must write an identical certificate (about ten minutes, about $24$ gigabytes).
+\item Recompute leaves of one formula with a seed of one's own: $50$ leaves of one formula took
+  from $0.4$ to $3.9$ CPU hours on the processor of Section~\ref{sub:audit}, with about two
+  gigabytes of memory.
+\item Recompute a sample of any size, or all leaves, of the whole campaign: all leaves take about
+  $25\,000$ CPU hours of the processors of Section~\ref{sub:campaign}.
+\end{enumerate}
+
+\subsection*{The implementation}
+The implementation is written in Python, needs nothing beyond the standard
 library at run time,
 and runs CaDiCaL and \texttt{cake\_lpr} as external programs. Its code
 refers to the statements of this paper by their \LaTeX{}
@@ -1684,6 +2062,12 @@ the development process; AI-generated suggestions and reviews are not evidence o
 correctness, independent peer review, or formal verification. The author takes responsibility for
 the mathematical claims, the software, and the final text. The verification protocol described in
 Section~\ref{sec:protocol} uses the published source code and the LRAT checker, not AI judgements.
+For the computation of Section~\ref{sec:status}, AI tools also assisted with the scripts that
+deployed and monitored the workers on rented machines and with summarizing the journals. The
+result does not depend on those scripts: a leaf counts only through a check by
+\texttt{cake\_lpr} recorded in a journal; the certificate and the numbers reported in
+Section~\ref{sec:status} can be recomputed from the published journals with the published
+software and scripts, and the audit can be repeated with the published seeds.
 
 \begin{thebibliography}{99}
 
@@ -1720,6 +2104,12 @@ A.~Björner, M.~Las~Vergnas, B.~Sturmfels, N.~White and G.~M.~Ziegler,
 Encyclopedia of Mathematics and its Applications \textbf{46}, Cambridge University Press, 1999.
 \href{https://doi.org/10.1017/CBO9780511586507}{doi:10.1017/CBO9780511586507}.
 
+\bibitem{BokowskiGuedes2000}
+J.~Bokowski and A.~Guedes de Oliveira,
+\emph{On the generation of oriented matroids},
+Discrete Comput. Geom. \textbf{24} (2000), no.~2, 197--208.
+\href{https://doi.org/10.1007/s004540010027}{doi:10.1007/s004540010027}.
+
 \bibitem{BokowskiKevin2025}
 J.~Bokowski and Kevin~H.,
 \emph{Polyhedral embeddings of triangular regular maps of genus $g$, $2\le g\le14$,
@@ -1754,6 +2144,21 @@ Accessed 15 October 2026. Related published account: \cite{BokowskiKevin2025}.
 A.~Hatcher, \emph{Algebraic Topology}, Cambridge University Press, 2002.
 Author's online edition: \url{https://pi.math.cornell.edu/~hatcher/AT/ATpage.html}.
 
+\bibitem{Heule2018}
+M.~J.~H.~Heule,
+\emph{Schur number five},
+Proc. AAAI Conf. Artif. Intell. \textbf{32} (2018), no.~1 (AAAI-18).
+\href{https://doi.org/10.1609/aaai.v32i1.12209}{doi:10.1609/aaai.v32i1.12209};
+\href{https://arxiv.org/abs/1711.08076}{arXiv:1711.08076}.
+
+\bibitem{HeuleKullmannMarek2016}
+M.~J.~H.~Heule, O.~Kullmann and V.~W.~Marek,
+\emph{Solving and verifying the Boolean Pythagorean triples problem via cube-and-conquer},
+in \emph{Theory and Applications of Satisfiability Testing (SAT 2016)}, LNCS \textbf{9710},
+Springer, 2016, 228--245.
+\href{https://doi.org/10.1007/978-3-319-40970-2_15}{doi:10.1007/978-3-319-40970-2\_15};
+\href{https://arxiv.org/abs/1605.00723}{arXiv:1605.00723}.
+
 \bibitem{JungermanRingel1980}
 M.~Jungerman and G.~Ringel,
 \emph{Minimal triangulations on orientable surfaces},
@@ -1774,6 +2179,38 @@ G.~H.~Meisters, \emph{Polygons have ears},
 Amer. Math. Monthly \textbf{82} (1975), no.~6, 648--651.
 \href{https://doi.org/10.1080/00029890.1975.11993898}{doi:10.1080/\allowbreak 00029890.1975.11993898}.
 
+\bibitem{Mizhaev2026}
+R.~Mizhaev,
+\emph{Integer realization of an equivelar octahedron of genus 3}, preprint, 2026.
+\href{https://arxiv.org/abs/2609.17700}{arXiv:2609.17700}.
+
+\bibitem{MokiJulio2026}
+Moki \& Julio,
+\emph{Szilassi polyhedra: every seven-hexagon torus without overarching faces has exactly one
+convex face, and no symmetric 12-face Szilassi polyhedron exists (computer-assisted proofs with
+DRAT certificates)}, version 1.1.1, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.24318380}{doi:10.5281/zenodo.24318380};
+all versions: \href{https://doi.org/10.5281/zenodo.23003257}{doi:10.5281/zenodo.23003257};
+first version, of 28 September 2026: \href{https://doi.org/10.5281/zenodo.23003258}{doi:10.5281/zenodo.23003258}.
+Technical report: \url{https://github.com/Hashirama1337s/szilassi-12}, file \texttt{TECHNICAL.md}
+at commit \texttt{4b7c2d5}.
+
+\bibitem{DataCampaign}
+A.~Pirozhkov,
+\emph{Polyhedraproof campaign 1.0.0: the computation of the 59 formulas (journals, certificate, audit)},
+dataset, version 1.0.0, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.24678754}{doi:10.5281/zenodo.24678754}.
+
+\bibitem{DataPilot}
+A.~Pirozhkov,
+\emph{Polyhedraproof 1.0.0rc1 pilot: maps 1 and 2 (journal, certificates, evidence)}, dataset, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.23464843}{doi:10.5281/zenodo.23464843}.
+
+\bibitem{Software}
+A.~Pirozhkov, \emph{Polyhedraproof}, software, version 1.0.0, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.23491042}{doi:10.5281/zenodo.23491042};
+all versions: \href{https://doi.org/10.5281/zenodo.23434449}{doi:10.5281/zenodo.23434449}.
+
 \bibitem{Ringel1974}
 G.~Ringel, \emph{Map Color Theorem},
 Grundlehren der mathematischen Wissenschaften \textbf{209}, Springer, 1974.
@@ -1784,6 +2221,11 @@ G.~Ringel and J.~W.~T.~Youngs,
 \emph{Solution of the Heawood map-coloring problem},
 Proc. Nat. Acad. Sci. U.S.A. \textbf{60} (1968), no.~2, 438--445.
 \href{https://doi.org/10.1073/pnas.60.2.438}{doi:10.1073/pnas.60.2.438}.
+
+\bibitem{RostVigh2026}
+G.~R\"ost and V.~V\'igh,
+\emph{A second eight-faced polyhedron in which every two faces share an edge}, preprint, 2026.
+\href{https://arxiv.org/abs/2609.32998}{arXiv:2609.32998}.
 
 \bibitem{Scheucher2023}
 M.~Scheucher,

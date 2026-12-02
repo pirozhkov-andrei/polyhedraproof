@@ -10,7 +10,7 @@ result about the mathematical question: what is established is stated in
 
 The version is declared once per distribution (`pyproject.toml` and `__version__` of each
 package, and the pins of the meta-package at the root); the architecture tests fail unless
-all agree. The examples below use 1.0.0.
+all agree. The examples below use 1.0.1.
 
 ## 1. Checks in a source checkout
 
@@ -61,16 +61,16 @@ enter the source archive. Read the list before packaging.
 make bundle
 ```
 
-writes the deterministic archive `dist/polyhedraproof-1.0.0-source.tar.gz` and prints its
+writes the deterministic archive `dist/polyhedraproof-1.0.1-source.tar.gz` and prints its
 SHA-256; it is `python3 -m faces12_campaign release bundle --root . --output FILE --author
-NAME`. The archive has one top-level directory, `polyhedraproof-1.0.0/`, with the listed
+NAME`. The archive has one top-level directory, `polyhedraproof-1.0.1/`, with the listed
 files and the manifest `SOURCE_MANIFEST.json` (format `faces12-source-bundle-1`). Check it
 from the unpacked copy, with an installed copy of the packages:
 
 ```sh
-mkdir -p /tmp/release && tar -xzf dist/polyhedraproof-1.0.0-source.tar.gz -C /tmp/release
+mkdir -p /tmp/release && tar -xzf dist/polyhedraproof-1.0.1-source.tar.gz -C /tmp/release
 export PYTHONDONTWRITEBYTECODE=1    # no unlisted compiled files in the unpacked tree
-python3 -m faces12_campaign release verify --directory /tmp/release/polyhedraproof-1.0.0
+python3 -m faces12_campaign release verify --directory /tmp/release/polyhedraproof-1.0.1
 ```
 
 `release verify` compares every file with the manifest and refuses missing, unlisted or
@@ -78,7 +78,7 @@ changed files and symbolic links. Build the Python distributions from this clean
 each package and the meta-package at the root:
 
 ```sh
-cd /tmp/release/polyhedraproof-1.0.0
+cd /tmp/release/polyhedraproof-1.0.1
 for p in packages/cubeproof packages/neighbourly packages/faces12-campaign .; do
     python3 -m build --outdir dist "$p"
 done
@@ -131,10 +131,10 @@ looked up on `PATH`. The image installs the three wheels it pins; the root distr
 installed by `make test-installed` instead.
 
 ```sh
-make image                      # docker build ... -t faces12-campaign:1.0.0 .
-docker run --rm --init --network none faces12-campaign:1.0.0 selfcheck
-docker run --rm --init --network none faces12-campaign:1.0.0 provenance > provenance.json
-docker run --rm --init --network none faces12-campaign:1.0.0 help
+make image                      # docker build ... -t faces12-campaign:1.0.1 .
+docker run --rm --init --network none faces12-campaign:1.0.1 selfcheck
+docker run --rm --init --network none faces12-campaign:1.0.1 provenance > provenance.json
+docker run --rm --init --network none faces12-campaign:1.0.1 help
 ```
 
 `make image` tags the image `faces12-campaign:VERSION` with the version of the packages; set
@@ -174,6 +174,9 @@ tags the first build `faces12-campaign:VERSION` (or the tag given as second argu
 that skipped the two-worker run can exit 0 but gives no tag. It needs `python3` (3.10 or
 later) with `pytest` on the host. Keep the output directory with the release; its
 `summary.txt` lists the image ID and the hashes of every log.
+In `v1.0.0` and `v1.0.1` it must run as a user with UID 1000: its two-worker run starts the
+workers through the wrapper, which works only under that UID
+([RUNNING](RUNNING.md#the-workers-user-uid-1000)).
 
 The two builds are tagged `faces12-release-validate:ID-1` and `faces12-release-validate:ID-2`.
 `ID` names the run: by default the UTC time, the process ID and the name of the output
@@ -232,7 +235,12 @@ Nothing above publishes anything. For a release `VERSION` (`MAJOR.MINOR.PATCH`, 
    version and regenerates the contract corpus, which records the hash of the specification
    (read its diff); give the section of `CHANGELOG.md` its heading `## VERSION -
    YYYY-MM-DD` with an empty `## Unreleased` above it, and set `date-released` in
-   `CITATION.cff`.
+   `CITATION.cff`. The script cannot tell the current version from a historical one: the
+   documents name the release that ran the computation of the 59 formulas by its tag, `v1.0.0`,
+   which it leaves alone, but it rewrites the version in the title of the campaign dataset (in
+   `CITATION.cff` and [SOURCES](SOURCES.md)) and of the software record cited in SOURCES.
+   Restore those in
+   its diff.
 2. Run steps 1 to 4 on that commit: the checks, `make test-all` in the test image, `make paper`,
    `make bundle` and `release verify`, and `docker/release/validate.sh`.
 3. Tag that commit `vVERSION` with an annotated tag of the author (`git tag -s vVERSION -m

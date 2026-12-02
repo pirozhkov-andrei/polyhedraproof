@@ -7,13 +7,14 @@ small installation check use [QUICKSTART](QUICKSTART.md); contributors start wit
 [SPECIFICATION](SPECIFICATION.md), cited below as "SPECIFICATION §n". Terms such as cube,
 shard, handoff, admission and frontier are defined in the [GLOSSARY](GLOSSARY.md).
 
-**No campaign of the 59 formulas has been run.** The procedure is tested on small workloads,
-with fake tools and, in the test-image tier, with the pinned CaDiCaL and cake_lpr
-([STATUS](../STATUS.md)). The procedure was run with release 1.0.0rc1 on two of the formulas,
-in the rehearsal campaign of the [pilot computation](../STATUS.md#the-pilot-computation): one
-worker with 124 jobs closed both in 5.5 hours and 648.5 core-hours, and [one formula on one
-machine](#one-formula-on-one-machine) gives its measurements. The numbers in the policy table
-below are starting values.
+**The campaign of the 59 formulas has been run**, with release `v1.0.0` and the default policy
+of the table below. Its 59 workers, one per formula, refuted all 59 formulas in 34,225 CPU hours,
+and its data are published ([STATUS](../STATUS.md#the-computation)). Running it again repeats
+that computation. To check it, recomputing leaves is the direct route
+([AUDITING](AUDITING.md#the-campaign-of-the-59-formulas)). The procedure is also tested on
+small workloads, with fake tools and, in the test-image tier, with the pinned CaDiCaL and
+cake_lpr ([STATUS](../STATUS.md#implemented-and-tested)), and [one formula on one
+machine](#one-formula-on-one-machine) gives the measurements of the campaign.
 
 ## Support matrix
 
@@ -38,9 +39,9 @@ directory, not on `/mnt/c`.
 ## Full campaign on one host
 
 This is the complete path for **all 59 formulas**, using one Linux x86-64 host or WSL 2 with
-Docker. It starts an actual proof search: about 19,000 core-hours by the estimate of the [pilot
-computation](../STATUS.md#the-pilot-computation), an order of magnitude only, that is about 25
-days with 32 jobs. First complete the small example in [QUICKSTART](QUICKSTART.md). You need
+Docker. It starts an actual proof search: the campaign of the 59 formulas took 34,225 CPU hours
+of solver and checker ([STATUS](../STATUS.md#the-computation)), that is about 45 days with 32
+jobs. First complete the small example in [QUICKSTART](QUICKSTART.md). You need
 Git, Python 3.10+, `make`, Docker access as a non-root user, and local Linux disk space. In
 WSL 2 keep the checkout and `IO` below the Linux home directory, not `/mnt/c` or a network
 share. The worker's live state stays in Docker volumes.
@@ -52,7 +53,7 @@ root. No host Python package installation is needed for the Docker commands belo
 
 ```sh
 make image
-IMAGE=$(docker image inspect --format '{{.Id}}' faces12-campaign:1.0.0)
+IMAGE=$(docker image inspect --format '{{.Id}}' faces12-campaign:1.0.1)
 IO="$HOME/faces12-full"
 mkdir -p "$IO"
 printf '%s\n' "$IMAGE" > "$IO/image-id.txt"
@@ -174,14 +175,17 @@ f12 cubeproof audit --evidence /io/evidence/evidence.json --all \
 ```
 
 This costs most of what the original computation cost: it recomputes every used leaf, without
-the attempts that reached their time limit (in the pilot, 473 of the 648.5 core-hours went to
-the used leaves). Run it on the auditor's own
-machine with the preserved image, immutable evidence and fresh audit directories;
-the local command above also works as a rehearsal. `--all` covers every used leaf;
-`--sample N` does not. Strict audit succeeds only if all selected proofs are checked
-and their hashes reproduced. A different but valid proof is a separate reproof
-outcome, explained in [AUDITING](AUDITING.md). Retained proofs use its
-`verify-retained` route instead.
+the attempts that reached their time limit (in the campaign of the 59 formulas, 24,878 of the
+34,225 CPU hours went to the used leaves). An audit checks one leaf after another and cannot
+divide its selection between machines, so for a large campaign run one audit per formula, each
+on an evidence package of its journals, side by side. For the campaign of the 59 formulas that
+still takes about two months, and computing again in parallel is the faster way to check the
+whole computation without its records ([AUDITING](AUDITING.md#the-campaign-of-the-59-formulas)).
+Run it on the auditor's own machine with the preserved image, immutable evidence and fresh audit
+directories; the local command above also works as a rehearsal. `--all` covers every used leaf;
+`--sample N` does not. Strict audit succeeds only if all selected proofs are checked and their
+hashes reproduced. A different but valid proof is a separate reproof outcome, explained in
+[AUDITING](AUDITING.md). Retained proofs use its `verify-retained` route instead.
 
 Finally, a reviewer prepares the [claim review](COMPUTE.md#the-claim-review), with
 the exact article and certificate hashes, mathematical review artifacts and anomaly
@@ -206,7 +210,7 @@ One container is one worker. The host wrapper `pipeline/faces12-worker.sh` hides
 details. It controls Docker only: process execution, journals and audits run in Linux inside
 the container. The image is `faces12-campaign:VERSION` (built by `docker/release/Dockerfile`,
 validated by `docker/release/validate.sh`; [RELEASE](RELEASE.md)); name the one you built with
-`--image` or `POLYHEDRAPROOF_IMAGE` (default `faces12-campaign:1.0.0`).
+`--image` or `POLYHEDRAPROOF_IMAGE` (default `faces12-campaign:1.0.1`).
 
 ```sh
 W="bash pipeline/faces12-worker.sh"
@@ -250,9 +254,45 @@ the run is refused (`run.policy_changed`).
 | `--image IMAGE` | the image, for every command that starts a container; `status` of a stopped worker is one of them |
 | `--campaign FILE`, `--shard FILE` | below `--io`; the campaign defaults to `campaign.json`, a shard is optional |
 | `--inbox DIR`, `--outbox DIR`, `--export DIR` | below `--io`; defaults `inbox`, `outbox`, `export` |
-| `--user UID:GID` | the user the worker runs as: by default the caller's IDs; never 0 |
+| `--user UID:GID` | the user the worker runs as: by default the caller's IDs; never 0. In `v1.0.0` and `v1.0.1` only UID 1000 works ([below](#the-workers-user-uid-1000)) |
 | `--prefix P` | the name prefix in place of `faces12` |
 | `--to DIR`, `--from ARCHIVE` | for `backup` and `restore` ([below](#backups-and-the-recovery-point)) |
+
+### The worker's user: UID 1000
+
+In releases `v1.0.0` and `v1.0.1` a worker started by the wrapper works only as the user with
+UID 1000 (the GID does not matter). The image creates `/work/results` and `/work/scratch` owned
+by `1000:1000` with mode `750`. `launch` gives the empty volumes to the worker's user, but while
+a volume is still empty, Docker copies the owner of the image's directory onto it again at every
+later mount. A worker with any other UID then stops at once with `Permission denied:
+/work/results` (exit 3). The same happens to `start` and `recreate`, to `backup` and `restore`
+(exit 5), to `status` of a stopped worker whose volume is still empty, and to the two-worker run
+of `docker/release/validate.sh`, which starts its workers through the wrapper. `selfcheck` runs
+as the image's own user: given another `--user`, its check that the volumes are writable fails.
+
+Check before the first `launch`:
+
+```sh
+id -u                                  # must print 1000
+```
+
+If it prints another number, run the wrapper as a user with UID 1000. Under WSL and on cloud
+Ubuntu images this is usually the first user (on cloud images, `ubuntu`). Otherwise create one,
+give it Docker and work as that user, with an `--io` directory of its own:
+
+```sh
+sudo useradd -m -u 1000 f12            # refused if UID 1000 exists: then use that user
+sudo usermod -aG docker f12
+sudo -iu f12
+```
+
+`--user 1000:1000` given from another account has the same effect on the volumes, but the
+worker must then be able to write the `--io` directory. Commands that mount only a host
+directory, such as the `f12` functions of this page, the `run` function of
+[QUICKSTART](QUICKSTART.md) and the commands of the campaign of the 59 formulas in
+[AUDITING](AUDITING.md#the-campaign-of-the-59-formulas), are not affected. A
+later release is to mount the volumes with `volume-nocopy`, so that Docker no longer copies the
+image's owner onto them.
 
 ### Ownership of work
 
@@ -294,7 +334,7 @@ need Docker, the release image you built and validated, and a checkout of this r
 wrapper; `IO` is an absolute host path.
 
 ```sh
-IMAGE=faces12-campaign:1.0.0                  # the tag of the validated image
+IMAGE=faces12-campaign:1.0.1                  # the tag of the validated image
 IO=/data/faces12/io                           # inputs, shards and the exported journal
 mkdir -p "$IO"                                # or Docker creates it, owned by root
 export POLYHEDRAPROOF_IMAGE="$IMAGE"          # the wrapper's default image
@@ -317,11 +357,13 @@ $W start  --worker map01-a                    # resumes from the journal, also a
 ```
 
 `campaign init` computes the proof prefix of every formula with the pinned solver: on a laptop
-2 min 14 s for the formula of map 1 and 191 s for those of maps 1 and 2 together; the other 57
-have not been measured, so allow some hours.
+2 min 14 s for the formula of map 1 and 191 s for those of maps 1 and 2 together. For all 59,
+allow some hours (the time was not recorded when the campaign of the 59 formulas was created).
 It prints nothing while it works and writes the campaign only at the end, so an interruption
 loses all of it: run that line where a closed terminal does not end it (`tmux`, `nohup`). No
-test creates the campaign of the 59 formulas with the real tools; this is its first run.
+test creates the campaign of the 59 formulas with the real tools. It was created once, for the
+computation of the 59 formulas, and its dataset holds the prefixes (`prefixes.json`) for reuse
+with `--prefixes`.
 It prints the campaign ID and, under `tools`, the hashes of the solver and the checker with
 `release_checker: true`; keep that output with the campaign file. `--proof-mode transient` is
 the default and is written out to be explicit: a leaf's proof is checked and removed, and the
@@ -360,19 +402,22 @@ flight and is lowered to the free space with a note; it does not reserve anythin
 space for all of them (below) has to be free there, and again where `backup --to` writes its
 archive.
 
-**Sizing.** In the [pilot computation](../STATUS.md#the-pilot-computation) the formula of map 1
-took 300 core-hours of solver and checker time and the formula of map 2 took 348: 13,981 and
-17,206 leaves, after 659 and 874 splits, the deepest at 32 and 40 literals. In each formula
-96 % of the 4096 cases closed at their first attempt; the attempts that reached their time
-limit before a split took about a quarter of the processor time. With `--jobs 8` one formula
-is therefore of the order of 40 hours, if it is like these two; no other formula has been
-measured. Checking took about a sixth of the solver time of the leaves. A proof had a median of
-35 MB, 82 MB on average and at most 1.14 GB, so the proofs of one formula take 1.2 to 1.4 TB
-if they are retained. In the modes `transient` and `retain` a job runs the solver and then the
-checker, never both (`stream` runs them together): the solver is limited to 1 GiB, and in the
-pilot a check was given 1.1 or 1.6 GiB (a heap of 512 MiB, or 1 GiB for 197 large proofs, with
-256 MiB of stack and 320 MiB of margin). A solver used at most 166 MiB there, and a check at
-most 1.0 GiB. A job can use up to the proof cap (4 GiB) of work disk.
+**Sizing.** In the [campaign of the 59 formulas](../STATUS.md#the-computation) one formula took
+from 107 to 1,989 CPU hours of solver and checker time (median 448), with from 4,096 to 87,316
+leaves (median 17,926) and leaf cubes of up to 56 literals. The article lists every formula
+(Appendix A.4, paper: sub:performula). Of the 241,664 root cases, 92 % closed at their first
+attempt. The attempts that reached their time limit before a split took 9,347 of the 34,225 CPU
+hours. With `--jobs 8` one formula therefore takes from about half a day to ten days. A proof of
+CaDiCaL had a median of 57 MB, 101 MB on average and at most 1.47 GB (the proofs of unit leaves
+are small), so the proofs of one formula take from 0.4 to 5.4 TB (median 1.7) if they are
+retained, 110 TB for the 59. In the modes `transient` and `retain` a job runs the solver and
+then the checker, never both (`stream` runs them together): the solver is limited to 1 GiB, and
+a check is given a heap of 512 MiB, or 1 GiB for a large proof, with 256 MiB of stack and 320
+MiB of margin. In the campaign a solver used at most 351 MiB and a check at most 1.0 GiB. A job
+can use up to the proof cap (4 GiB) of work disk. The [pilot
+computation](../STATUS.md#the-pilot-computation) of maps 1 and 2 measured 300 and 348 CPU hours
+for them, and its estimate of about 19,000 CPU hours for the 59 formulas was low by a factor of
+1.8.
 
 ## The workflow, step by step
 
@@ -399,19 +444,19 @@ outside it, give them explicitly: nothing is searched on `PATH`.
    ```
 
    `["-q", "--lrat"]` is the solver argument list of this release: the tests with the pinned
-   tools and the pilot runs use it, and it belongs to the campaign's identity, so it cannot be
-   changed later. With `-q` CaDiCaL prints no statistics and the `conflicts` field of an
-   attempt stays null; what a leaf cost is recorded as the processor time and the peak memory
-   of each process (`diagnostics.usage` of the attempt), beside the wall-clock `elapsed_ms`.
-   The peak counts from the fork of the coordinator: a value near `launch_rss_kib` says only
-   that the tool stayed below about the coordinator's own resident size.
+   tools, the pilot and the campaign of the 59 formulas use it, and it belongs to the campaign's
+   identity, so it cannot be changed later. With `-q` CaDiCaL prints no statistics and the
+   `conflicts` field of an attempt stays null; what a leaf cost is recorded as the processor
+   time and the peak memory of each process (`diagnostics.usage` of the attempt), beside the
+   wall-clock `elapsed_ms`. The peak counts from the fork of the coordinator: a value near
+   `launch_rss_kib` says only that the tool stayed below about the coordinator's own resident
+   size.
 
    The default campaign has the 59 formulas, each requested root empty, the twelve-variable
    proof-prefix split (`proof-prefix-v1`) as root split, then the dynamic splitter `lookahead-v1`
    with k = 4, in `transient` proof mode (`--proof-mode retain|stream` chooses another). Without
    `--prefixes` the prefix is computed with the pinned solver, which can take long for each formula
-   (on a laptop 2 min 14 s for the formula of map 1, 191 s for those of maps 1 and 2 together;
-   the others have not been measured);
+   (on a laptop 2 min 14 s for the formula of map 1, 191 s for those of maps 1 and 2 together);
    `--prefixes FILE` reuses stored selections that validate
    against the pinned algorithm and solver. The campaign file is immutable and its ID is the
    SHA-256 of the document without its final line feed; the hashes of the tools are measured
@@ -458,7 +503,8 @@ A campaign embeds a complete policy (SPECIFICATION §4.3). These are the default
 `default_policy` (`cubeproof.contracts.policy`). They are starting values: the coefficients of
 the heap estimate were fitted to checker heap use observed in exploratory runs, and the arena
 ladder (a check that exhausts its arena is repeated with the arena doubled) corrects a misfit
-(SPECIFICATION §8.3); in the pilot computation no check needed it, and no node was blocked.
+(SPECIFICATION §8.3). In the campaign of the 59 formulas every check passed within the heap it
+was first given (no arena exhaustion), and no node was blocked.
 `--policy FILE` of `campaign init` embeds another complete policy.
 
 | Setting | Default |
@@ -503,12 +549,14 @@ preflight error returns before any work.
 
 The container user is non-root (by default the caller's UID and GID). `launch` hands the two
 volumes to that user, as root in a throw-away container, only while they are empty; a volume
-that already holds files is never re-owned. Evidence packages, retained proofs and snapshots are
-written read-only. The results and the work volumes, and the container layer, normally share one
-disk (on Docker Desktop, one virtual disk): `capacity` shows which mounts share a file system,
-and `--disk` must budget them together, leaving room for the image. The scheduler also groups
-paths on one device into one budget and keeps a default reserve of 2 GiB for each independent
-storage group.
+that already holds files is never re-owned. In `v1.0.0` and `v1.0.1` this handover does not last
+for a UID other than 1000, because Docker gives an empty volume the image's owner again at the
+next mount ([the worker's user](#the-workers-user-uid-1000)). Evidence packages, retained proofs
+and snapshots are written read-only. The results and the work volumes, and the container layer,
+normally share one disk (on Docker Desktop, one virtual disk): `capacity` shows which mounts
+share a file system, and `--disk` must budget them together, leaving room for the image. The
+scheduler also groups paths on one device into one budget and keeps a default reserve of 2 GiB
+for each independent storage group.
 
 ## Budgets and what happens when they do not fit
 

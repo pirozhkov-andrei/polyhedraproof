@@ -6,10 +6,11 @@ in each entry; it does not mean that an entire book or every earlier dependency
 was audited. Open source checks remain listed in [CLAIMS](CLAIMS.md).
 Bibliographic years and source versions identify the works being cited.
 
-Updated 2026-10-15. Every bibliography entry was reviewed for its role, attribution
-and available source. A checked passage is distinguished from metadata-only access;
-an inaccessible book chapter is not counted as a verified theorem. This is a source
-audit by the project, not independent refereeing or an exhaustive novelty search.
+Updated 2026-12-01: the entries for the works that the revision of 1 December 2026 added to the
+bibliography were checked then, and the others on 2026-10-15. Every bibliography entry was
+reviewed for its role, attribution and available source. A checked passage is distinguished from
+metadata-only access; an inaccessible book chapter is not counted as a verified theorem. This is
+a source audit by the project, not independent refereeing or an exhaustive novelty search.
 
 ## Cited in the argument
 
@@ -247,6 +248,72 @@ account above. Its code and numerical records were not independently verified. T
 unsupported start date `2020–` was removed; the citation now gives the access date.
 No claim that this is the only search is made.
 
+## Related work and precedents (added with the revision of 1 December 2026)
+
+**Bokowski and Guedes de Oliveira, *On the generation of oriented matroids*, Discrete Comput.
+Geom. 24(2), 2000, 197–208, doi:10.1007/s004540010027.** Cited in (paper: sec:intro) as the first
+proof, by oriented matroids, that one of the 59 dual triangulations has no polyhedral
+realization. *Checked (metadata)*: title, authors, journal, volume, issue and pages against the
+Crossref record of the DOI. The attribution is taken from Bokowski and Kevin H. (2025), p. 24 of
+the publisher's PDF: "A crucial first proof that an oriented closed triangular 2-manifold does
+not allow an embedding in 3-space was provided by Bokowski and Guedes de Oliveira in 2000". The
+article cites that page with it. The 2000 paper itself was not read.
+
+**Mizhaev, *Integer realization of an equivelar octahedron of genus 3*, preprint,
+arXiv:2609.17700.** Cited in (paper: sec:intro) and (paper: sub:scope) for an eight-face surface
+in which two faces may share two edges. *Checked* in arXiv:2609.17700v1: the abstract describes
+a genus-3 polyhedral surface with eight planar simple nonagonal faces, 24 vertices and 36 edges,
+in which "every pair of faces shares an edge: 20 pairs share one edge and 8 pairs share two".
+Such a surface violates (H1). Its coordinates were not recomputed.
+
+**Röst and Vígh, *A second eight-faced polyhedron in which every two faces share an edge*,
+preprint, arXiv:2609.32998.** Cited with Mizhaev for the same reason. *Checked* in
+arXiv:2609.32998v1 of 26 September 2026: the abstract and Theorem 1 describe a polyhedron of
+genus 3 with eight planar simple nonconvex nonagonal faces in which "20 pairs of faces share one
+edge and 8 pairs share two collinear edges". Its coordinates were not recomputed.
+
+**Moki & Julio, *Szilassi polyhedra: every seven-hexagon torus without overarching faces has
+exactly one convex face, and no symmetric 12-face Szilassi polyhedron exists (computer-assisted
+proofs with DRAT certificates)*, version 1.1.1, Zenodo, 2026, doi:10.5281/zenodo.24318380 (all
+versions doi:10.5281/zenodo.23003257).** Cited in
+(paper: sec:intro) as the closest related work. *Checked*: the Zenodo records of version 1.1.1
+(published 2026-11-17) and of the first version, doi:10.5281/zenodo.23003258 (2026-09-28), and
+the technical report `TECHNICAL.md` of <https://github.com/Hashirama1337s/szilassi-12> at commit
+`4b7c2d5`. Its Part B states the theorem that no polyhedron with 12 faces in which every two
+faces share exactly one edge has a non-trivial symmetry. The proof consists of 36 unsatisfiable
+SAT instances whose DRAT proofs drat-trim checked. Part B leaves the asymmetric case open. The
+comparison of methods in the article (determinant signs of the twelve face planes and the plane
+at infinity, three-term Grassmann–Plücker relations, an explicit layer against edge–face
+contacts) is from that report. Their certificates were not rerun. The article states that its
+results were obtained independently of that work.
+
+**Heule, Kullmann and Marek, *Solving and verifying the Boolean Pythagorean triples problem via
+cube-and-conquer*, SAT 2016, LNCS 9710, Springer, 2016, 228–245,
+doi:10.1007/978-3-319-40970-2_15.** Cited in (paper: sub:result) as a precedent for a large SAT
+proof that was validated but not distributed. *Checked* in arXiv:1605.00723v1: the abstract
+gives a DRAT proof of almost 200 terabytes and a compressed certificate of 68 gigabytes, and
+§5.6 describes how the cube files allow the proof to be regenerated. Title, authors, pages and
+year were compared with the Crossref record of the DOI.
+
+**Heule, *Schur number five*, AAAI-18, Proc. AAAI Conf. Artif. Intell. 32(1), 2018,
+doi:10.1609/aaai.v32i1.12209.** Cited in (paper: sub:result) as a precedent for a proof of
+about two petabytes certified with a formally verified checker. *Checked* in arXiv:1711.08076v1:
+the abstract says that the proof "is two petabytes in size and was certified using a formally
+verified proof checker", and the body that it was certified with the ACL2 theorem proving
+system. The publisher's record was not compared.
+
+## The data and software of this project
+
+The article cites three records of this project on Zenodo, all by the author. The first is the
+dataset of the computation, *Polyhedraproof campaign 1.0.0: the computation of the 59 formulas
+(journals, certificate, audit)*, doi:10.5281/zenodo.24678754, published on 2026-11-30 under
+CC BY 4.0 and cited in (paper: sec:status) and (paper: app:software). The second is the dataset
+of the pilot computation, *Polyhedraproof 1.0.0rc1 pilot: maps 1 and 2*,
+doi:10.5281/zenodo.23464843, cited in (paper: sub:campaign). The third is the software,
+*Polyhedraproof* version 1.0.0, doi:10.5281/zenodo.23491042 (all versions:
+doi:10.5281/zenodo.23434449). The numbers of the article are computed from the published
+journals, certificate and audit reports.
+
 ## Search scope and remaining limits
 
 The 2026-10-15 search used the exact project name, `Razorcross`, `CodeParade`,
@@ -257,8 +324,10 @@ queries alone did not identify the publication. This bounded search does not
 establish global novelty or rule out later work.
 
 All bibliography entries have a source record above. Metadata-only checks remain
-for the general books, the Jungerman–Ringel article and the CaDiCaL 2.0 entry (compared
-with its Crossref record); Hatcher was checked in
+for the general books, the Jungerman–Ringel article, the CaDiCaL 2.0 entry (compared
+with its Crossref record) and Bokowski–Guedes de Oliveira 2000 (whose role rests on the
+inspected page of Bokowski–Kevin H.). The 2026 preprints and the Schur and Pythagorean-triples
+papers were read in their arXiv versions. Hatcher was checked in
 the author's electronic edition, not a physical copy. No inaccessible original
 enumeration is represented as recovered, and no external computational result is
 represented as independently rerun. The central classification also has the

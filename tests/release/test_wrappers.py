@@ -12,6 +12,7 @@ backup, loss of both volumes and restore, with host paths containing spaces.
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import shutil
@@ -149,16 +150,23 @@ def no_deletion(calls: Sequence[Sequence[str]]) -> None:
             assert "--rm" not in call, call
 
 
+def volume_mount(volume: str, target: str, *, readonly: bool = False) -> str:
+    """A named volume as the wrapper mounts it: never with a copy of the image's mount point."""
+    return f"type=volume,src={volume},dst={target},volume-nocopy" + (
+        ",readonly" if readonly else ""
+    )
+
+
 def expected_run(io: Path, worker: str, user: str) -> list[str]:
     return [
         "run", "-d", "--name", f"faces12-{worker}", "--init", "--network", "none",
         "--user", user,
         "--label", f"org.polyhedraproof.worker={worker}",
         "--label", f"org.polyhedraproof.io={io}",
-        "-v", f"faces12-results-{worker}:/work/results",
-        "-v", f"faces12-work-{worker}:/work/scratch",
+        "--mount", volume_mount(f"faces12-results-{worker}", "/work/results"),
+        "--mount", volume_mount(f"faces12-work-{worker}", "/work/scratch"),
         "-v", f"{io}:/io",
-        "faces12-campaign:1.0.1",
+        "faces12-campaign:1.0.2",
         "run", "--campaign", "/io/campaign.json",
         "--results", "/work/results", "--work", "/work/scratch", "--worker", worker,
         "--inbox", "/io/inbox", "--outbox", "/io/outbox", "--export", "/io/export",
@@ -207,7 +215,11 @@ def test_launch_mounts_explicit_paths_and_quotes_a_host_path_with_spaces(fake: F
     assert calls[0][:2] == calls[1][:2] == ["volume", "create"]
     assert calls[0][-1] == "faces12-results-w1" and calls[1][-1] == "faces12-work-w1"
     init = calls[2]
-    assert init[:8] == ["run", "--rm", "--init", "--network", "none", "--user", "0:0", "-v"]
+    assert init[:7] == ["run", "--rm", "--init", "--network", "none", "--user", "0:0"]
+    assert init[7:11] == [
+        "--mount", volume_mount("faces12-results-w1", "/work/results"),
+        "--mount", volume_mount("faces12-work-w1", "/work/scratch"),
+    ]  # fmt: skip
     assert init[-2:] == ["init-volumes", "1234:1234"]
     run = detached_run(fake)
     assert run == [*expected_run(fake.io, "w1", "1234:1234"), "--jobs", "2", "--memory", "1G"]
@@ -338,7 +350,7 @@ def test_status_of_a_stopped_worker_reads_the_results_volume_read_only(fake: Fak
     result = bash(fake, "status", "--worker", "w1", "--user", "1:1", "--", "--json")
     assert result.returncode == 0, result.stderr
     run = fake.mutations()[0]
-    assert "faces12-results-w1:/work/results:ro" in run
+    assert volume_mount("faces12-results-w1", "/work/results", readonly=True) in run
     assert run[-4:] == ["status", "--results", "/work/results", "--json"]
     fake.set_container("faces12-w1 running")
     fake.reset_calls()
@@ -378,7 +390,7 @@ def test_backup_and_restore_mount_host_directories_with_spaces(fake: Fake, tmp_p
     result = bash(fake, "backup", "--worker", "w1", "--to", str(target), "--user", "1:1")
     assert result.returncode == 0, result.stderr
     run = fake.mutations()[0]
-    assert "faces12-results-w1:/work/results:ro" in run
+    assert volume_mount("faces12-results-w1", "/work/results", readonly=True) in run
     assert f"{target}:/backup" in run
     assert run[-3:-1] == ["backup-results", "/backup"]
     assert run[-1].startswith("faces12-results-w1-") and run[-1].endswith(".tar")
@@ -388,9 +400,39 @@ def test_backup_and_restore_mount_host_directories_with_spaces(fake: Fake, tmp_p
     result = bash(fake, "restore", "--worker", "w1", "--from", str(archive), "--user", "1:1")
     assert result.returncode == 0, result.stderr
     run = fake.mutations()[-1]
+    assert volume_mount("faces12-results-w1", "/work/results") in run
     assert f"{target}:/backup:ro" in run
     assert run[-2:] == ["restore-results", "/backup/faces12-results-w1-1.tar"]
     no_deletion(fake.calls())
+
+
+@needs_posix
+def test_no_command_mounts_a_named_volume_without_volume_nocopy(fake: Fake, tmp_path: Path) -> None:
+    """Docker copies the owner of the image's mount point (1000:1000) onto an empty named
+    volume at every mount without ``volume-nocopy``, which undoes ``init-volumes`` for a
+    worker of any other UID: no command of the wrapper may mount a volume so."""
+    target = tmp_path / "backups"
+    target.mkdir()
+    archive = target / "faces12-results-w1-1.tar"
+    archive.write_bytes(b"")
+    launched(fake)
+    fake.set_container("faces12-w1 exited")
+    for words in (
+        ["status", "--user", "1:1"],
+        ["capacity", "--user", "1:1"],
+        ["backup", "--to", str(target), "--user", "1:1"],
+        ["restore", "--from", str(archive), "--user", "1:1"],
+        ["recreate", "--io", str(fake.io), "--user", "1:1"],
+    ):
+        result = bash(fake, *words[:1], "--worker", "w1", *words[1:])
+        assert result.returncode == 0, (words, result.stderr)
+    runs = [c for c in fake.calls() if c[:1] == ["run"]]
+    assert len(runs) >= 8, runs
+    for run in runs:
+        flags = list(itertools.pairwise(run))
+        assert not any(flag == "-v" and "/work/" in value for flag, value in flags), run
+        mounts = [value for flag, value in flags if flag == "--mount"]
+        assert all(m.endswith(("volume-nocopy", "volume-nocopy,readonly")) for m in mounts), run
 
 
 # -- the documented procedure against a real image -----------------------------------------------
@@ -513,3 +555,46 @@ def test_the_procedure_keeps_the_results_through_stop_start_recreate_and_restore
         final["seq"],
         final["head"],
     )
+
+
+@pytest.mark.slow
+@pytest.mark.image
+def test_a_worker_of_another_uid_than_the_images_user_runs_to_the_end(host: Host) -> None:
+    """The image's user is 1000:1000. A worker of another UID gets its empty volumes from
+    ``launch`` and keeps them at every later mount (releases up to 1.0.1 failed here: Docker
+    copied the image's owner onto the still empty volumes, and the worker stopped at once with
+    ``Permission denied: /work/results``)."""
+    user = "4242:4242" if os.getuid() != 4242 else "4343:4343"
+    for path in (host.io, host.backups):
+        path.chmod(0o777)  # the worker's user must write the host directories
+    try:
+        host.run("example", "--io", str(host.io), "--user", user, extra=["--holes", "7"])
+        for name in ("inbox", "outbox", "export"):  # example-campaign needs an empty /io
+            (host.io / name).mkdir()
+            (host.io / name).chmod(0o777)
+        host.run("launch", "--io", str(host.io), "--user", user, extra=["--jobs", "2"])
+        host.wait_until_exited(900)
+        exit_code = subprocess.run(
+            ["docker", "container", "inspect", "--format", "{{.State.ExitCode}}",
+             f"faces12-{host.worker}"],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()  # fmt: skip
+        logs = subprocess.run(
+            ["docker", "logs", f"faces12-{host.worker}"],
+            capture_output=True, text=True, check=False,
+        )  # fmt: skip
+        assert exit_code == "0", logs.stdout[-2000:] + logs.stderr[-2000:]
+        final = json.loads(
+            host.run("status", "--user", user, extra=["--json"]).strip().splitlines()[-1]
+        )
+        assert complete(final), final["coverage"]
+        host.run("backup", "--to", str(host.backups), "--user", user)
+        assert len(list(host.backups.glob("*.tar"))) == 1
+    finally:
+        # give the files of the worker's user back to the caller, so that pytest can remove them
+        subprocess.run(
+            ["docker", "run", "--rm", "--network", "none", "--user", "0:0", "--entrypoint",
+             "chown", "-v", f"{host.io.parent}:/host", host.image, "-R",
+             f"{os.getuid()}:{os.getgid()}", "/host"],
+            capture_output=True, check=False,
+        )  # fmt: skip

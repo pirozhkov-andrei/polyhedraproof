@@ -7,7 +7,9 @@ was audited. Open source checks remain listed in [CLAIMS](CLAIMS.md).
 Bibliographic years and source versions identify the works being cited.
 
 Updated 2026-12-01: the entries for the works that the revision of 1 December 2026 added to the
-bibliography were checked then, and the others on 2026-10-15. Every bibliography entry was
+bibliography were checked then, and the others on 2026-10-15. Updated 2026-12-14: the checks
+made on 2026-12-13 for the revision of 14 December 2026 are recorded at the entries they
+concern. Every bibliography entry was
 reviewed for its role, attribution and available source. A checked passage is distinguished from
 metadata-only access; an inaccessible book chapter is not counted as a verified theorem. This is
 a source audit by the project, not independent refereeing or an exhaustive novelty search.
@@ -87,7 +89,10 @@ tooling for CaDiCaL, the proposing solver. *Checked (metadata)*: title, authors,
 pages and DOI against the Crossref record of the DOI on 16 October 2026; the chapter itself was
 not read for this citation. Nothing in the argument depends on this source: the solver is not trusted
 (paper: sec:protocol), and the release pins its own commit and binary
-(`docker/test/tools.json`, `faces12_campaign.pins`).
+(`docker/test/tools.json`, `faces12_campaign.pins`). In the revision of 14 December 2026
+the article links the solver's release 3.0.1,
+<https://github.com/arminbiere/cadical/releases/tag/rel-3.0.1>; on 2026-12-13 the tag `rel-3.0.1`
+of that repository named the pinned commit `c60730422e75`.
 
 **Battleman, Reeves and Heule, *Problem partitioning via proof prefixes*, SAT 2025, LIPIcs
 341, 3:1–3:18, doi:10.4230/LIPIcs.SAT.2025.3.** Cited in (paper: sub:cases) for the
@@ -225,7 +230,12 @@ not needed for that calculation.
 §4, printed pp. 75–76, Figure 4 and Table 2 on p. 74 describe the seven hexagonal
 faces, 21 edges and 14 vertices with every pair of faces adjacent. Printed p. 74
 is PDF page 75. The rational control fixture here uses the separate coordinate
-source Grünbaum–Szilassi 2009, not this scan's OCR numbers.
+source Grünbaum–Szilassi 2009, not this scan's OCR numbers. In the revision of
+14 December 2026 the article links the record of the article in the repository of the
+Universitat Politècnica de Catalunya, <https://hdl.handle.net/2099/1038>. *Checked* on
+2026-12-13 through the Handle service and the programming interface of the repository: the
+handle resolves to the item *Regular Toroids*, whose file is the scan `st13-06-a3-ocr.pdf`.
+The page of the item itself refused an automated request and was not opened in a browser.
 
 **Bokowski and Kevin H., *Polyhedral Embeddings of Triangular Regular Maps of Genus g,
 2 ≤ g ≤ 14, and Neighborly Spatial Polyhedra*, Symmetry 17(4), 2025, article 622,
@@ -284,7 +294,11 @@ faces share exactly one edge has a non-trivial symmetry. The proof consists of 3
 SAT instances whose DRAT proofs drat-trim checked. Part B leaves the asymmetric case open. The
 comparison of methods in the article (determinant signs of the twelve face planes and the plane
 at infinity, three-term Grassmann–Plücker relations, an explicit layer against edge–face
-contacts) is from that report. Their certificates were not rerun. The article states that its
+contacts) is from that report. So is the count that the revision of 14 December 2026 adds:
+Section 2 of the report reduces the theorem to 25 cases, 21 half-turns and 4 three-fold
+rotations, and says that the 11 instances for the larger groups "were proved separately as extra
+checks" (checked on 2026-12-13 at the same commit, which the article now links in full). Their
+certificates were not rerun. The article states that its
 results were obtained independently of that work.
 
 **Heule, Kullmann and Marek, *Solving and verifying the Boolean Pythagorean triples problem via
@@ -300,7 +314,11 @@ doi:10.1609/aaai.v32i1.12209.** Cited in (paper: sub:result) as a precedent for 
 about two petabytes certified with a formally verified checker. *Checked* in arXiv:1711.08076v1:
 the abstract says that the proof "is two petabytes in size and was certified using a formally
 verified proof checker", and the body that it was certified with the ACL2 theorem proving
-system. The publisher's record was not compared.
+system. The page range 6598–6606, which the revision of 14 December 2026 adds, was *checked*
+on 2026-12-13 in the publisher's PDF,
+<https://cdn.aaai.org/ojs/12209/12209-13-15737-1-2-20201228.pdf>: nine pages, with the printed
+folio 6598 on the first and 6606 on the last. The Crossref record of the DOI gives volume 32 and
+issue 1 and no pages.
 
 ## The data and software of this project
 

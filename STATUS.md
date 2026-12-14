@@ -36,13 +36,15 @@ parts.
   cube tree with the empty root, and every leaf of the tree was refuted by an LRAT proof checked
   by cake_lpr (Theorem 9.9 and Corollary 9.11, paper: thm:coverage, cor:treecover).
 
-The article in this repository is the revision of 1 December 2026, a preprint. It adds Theorem A
-and Proposition B and reports the computation (Section 11 and Appendices A.4 and B,
-paper: sec:status, sub:performula, app:software). The sections and numbered statements of the
-first version keep their numbers and labels. Only the subsections of section 11 and appendix A.4
-with its Table 1 are new or renumbered. Release `v1.0.0` contains the first version of the
-article, of 17 October 2026, which describes the computation as not yet carried out. Release
-`v1.0.1` contains this revision.
+The article in this repository is the revision of 14 December 2026, a preprint. It states Theorem A
+and Proposition B and reports the computation (Section 11 and Appendices A.4 and B, paper:
+sec:status, sub:performula, app:software). The sections and numbered statements of the first
+version keep their numbers and labels. Only the subsections of section 11 and appendix A.4 with its
+Table 1 are new or renumbered. Release `v1.0.0` contains the first version of the article, of 17
+October 2026, which describes the computation as not yet carried out. Release `v1.0.1` contains the
+revision of 1 December 2026, which added Theorem A and Proposition B. The present revision,
+prepared for release `v1.0.2`, clarifies definitions, proofs and references; Theorem A, Proposition
+B, the table of the computation and the numbering are those of 1 December.
 
 ## The computation
 
@@ -183,9 +185,11 @@ statement, because polyhedral realizability is not preserved by combinatorial du
 | `faces12-campaign` | the 59 formulas as bundles, the default campaign, pilot roots, the description of models, the claim gate and the release tools |
 | `docker/release/`, `pipeline/` | the release image (`linux/amd64`, pinned CaDiCaL and cake_lpr) and the host wrapper that runs one worker in it |
 
-Release `v1.0.1` has the code, the Dockerfile of the image and the wrapper of release `v1.0.0`,
-which ran the computation, apart from version numbers. Only these, the article and the documents
-have changed ([CHANGELOG](CHANGELOG.md)). To check the computation, use the image of `v1.0.0`
+Release `v1.0.2` has the code of the packages and the Dockerfile of the image of release
+`v1.0.0`, which ran the computation, apart from version numbers and a comment of the Dockerfile.
+Its wrapper mounts the volumes with `volume-nocopy`, so that a worker runs under any UID; the
+article, the documents, tests, the test scripts and the CI workflow have changed as well
+([CHANGELOG](CHANGELOG.md)). To check the computation, use the image of `v1.0.0`
 ([AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas)). The data of the computation are
 not in the repository. They are the dataset above.
 
@@ -204,7 +208,7 @@ nothing more: tests support the implementation, they do not prove the reduction.
 | Installed | `make test-installed` | the same, and network access or a pip cache | wheels and source distributions installed in clean environments outside the checkout |
 | Release view | `make test-release-view` | the same | the files named by `RELEASE_FILES.txt`, alone, pass their own fast suites |
 | Test image | `make test-all` in the test image (`docker/test/run.sh`) | Docker, `linux/amd64` | everything above and the tests that run the pinned CaDiCaL and cake_lpr |
-| Release image | `bash docker/release/validate.sh DIR` | Docker, `linux/amd64`, network at build time, in `v1.0.0` and `v1.0.1` a user with UID 1000 ([RUNNING](docs/RUNNING.md#the-workers-user-uid-1000)) | two builds of the release image without cache, the comparison of their recorded hashes, the image's `selfcheck`, the tests of the image and of the wrapper, and a run of two workers in containers of the image with crashes, a handoff, certification and a strict audit |
+| Release image | `bash docker/release/validate.sh DIR` | Docker, `linux/amd64`, network at build time (in `v1.0.0` and `v1.0.1`, a user with UID 1000: [RUNNING](docs/RUNNING.md#the-workers-user)) | two builds of the release image without cache, the comparison of their recorded hashes, the image's `selfcheck`, the tests of the image and of the wrapper, and a run of two workers in containers of the image with crashes, a handoff, certification and a strict audit |
 
 In the public repository the workflow `.github/workflows/checks.yml` repeats the static
 checks, the architecture tier and the fast tier under Python 3.10 and 3.12 on every push to

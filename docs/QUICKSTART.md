@@ -69,17 +69,15 @@ Proof production and checking need Linux, util-linux, CaDiCaL and cake_lpr, whic
 image provides. Build it from a full clone (the build takes some minutes and needs network
 access for the pinned base image, its Debian packages, the tool sources and the Python build
 tools) and start the small example campaign (a pigeonhole formula; it is not a campaign of the
-article). In `v1.0.0` and `v1.0.1` the wrapper's worker runs only under UID 1000: `id -u` must
-print `1000`, or the worker stops with `Permission denied: /work/results`
-([RUNNING](RUNNING.md#the-workers-user-uid-1000) says how to get such a user):
+article). The worker runs as your UID and GID ([RUNNING](RUNNING.md#the-workers-user)):
 
 ```sh
-make image       # builds faces12-campaign:1.0.1 from docker/release/Dockerfile
-docker run --rm --init --network none faces12-campaign:1.0.1 selfcheck
+make image       # builds faces12-campaign:1.0.2 from docker/release/Dockerfile
+docker run --rm --init --network none faces12-campaign:1.0.2 selfcheck
 mkdir -p "$HOME/faces12 runs/worker 1"
-bash pipeline/faces12-worker.sh example --image faces12-campaign:1.0.1 --io "$HOME/faces12 runs/worker 1"
-bash pipeline/faces12-worker.sh launch --worker w1 --image faces12-campaign:1.0.1 --io "$HOME/faces12 runs/worker 1" -- --jobs 2
-bash pipeline/faces12-worker.sh status --worker w1 --image faces12-campaign:1.0.1
+bash pipeline/faces12-worker.sh example --image faces12-campaign:1.0.2 --io "$HOME/faces12 runs/worker 1"
+bash pipeline/faces12-worker.sh launch --worker w1 --image faces12-campaign:1.0.2 --io "$HOME/faces12 runs/worker 1" -- --jobs 2
+bash pipeline/faces12-worker.sh status --worker w1 --image faces12-campaign:1.0.2
 ```
 
 `selfcheck` verifies the installation and one tiny proof checked by the pinned checker. The
@@ -97,7 +95,7 @@ the audit's results and work directories:
 IO="$HOME/faces12 runs/worker 1"
 docker wait faces12-w1               # prints 0 for a successfully completed example
 JOURNAL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["file"])' "$IO/export/export.json")
-run() { docker run --rm --init --network none --user "$(id -u):$(id -g)" -v "$IO:/io" faces12-campaign:1.0.1 "$@"; }
+run() { docker run --rm --init --network none --user "$(id -u):$(id -g)" -v "$IO:/io" faces12-campaign:1.0.2 "$@"; }
 run cubeproof certify --campaign /io/campaign.json --journals "/io/export/$JOURNAL" -o /io/certificate.json
 run cubeproof evidence package --campaign /io/campaign.json --journals "/io/export/$JOURNAL" -o /io/evidence
 run cubeproof audit --evidence /io/evidence/evidence.json --sample 3 --results /io/audit/results --work /io/audit/work --worker auditor-1

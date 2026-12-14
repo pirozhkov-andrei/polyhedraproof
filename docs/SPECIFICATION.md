@@ -1524,15 +1524,16 @@ A worker uses separate per-worker named volumes for durable results and disposab
 They may share underlying capacity and must be budgeted accordingly. A worker's
 authoritative live journal stays in its results volume, never on a host bind mount; its `/io`
 binding holds the immutable inputs, inbox, outbox and exports. Non-root volume ownership is
-configured during initialization; the running solver is not required to be root. The
-container runs with `--init --network none`.
+configured during initialization and kept: the volumes are mounted with `volume-nocopy`, so
+that Docker does not copy the image's mount points onto an empty volume; the running solver is
+not required to be root. The container runs with `--init --network none`.
 
 ```text
 docker run -d --name faces12-WORKER --init --network none
-  -v faces12-results-WORKER:/work/results
-  -v faces12-work-WORKER:/work/scratch
+  --mount type=volume,src=faces12-results-WORKER,dst=/work/results,volume-nocopy
+  --mount type=volume,src=faces12-work-WORKER,dst=/work/scratch,volume-nocopy
   -v HOST_IO:/io
-  faces12-campaign:1.0.1 run --campaign /io/campaign.json --shard /io/shard.json
+  faces12-campaign:1.0.2 run --campaign /io/campaign.json --shard /io/shard.json
   --results /work/results --work /work/scratch --worker WORKER
   --inbox /io/inbox --outbox /io/outbox --export /io/export
 ```

@@ -19,7 +19,7 @@
 #   VALIDATE_KEEP_IMAGES=1   keep the two intermediate tags. By default both are removed when
 #                            the script ends, whatever the result; the image of the first
 #                            build stays under TAG when everything held.
-#   VALIDATE_SKIP_CLUSTER=1  do not run the installed two-worker run (three to five minutes)
+#   VALIDATE_SKIP_CLUSTER=1  do not run the installed two-worker run (five to seven minutes)
 #
 # Needs Docker on x86-64 with network access to Docker Hub, snapshot.debian.org, GitHub and
 # PyPI (build time only; every container started here runs with --network none), and

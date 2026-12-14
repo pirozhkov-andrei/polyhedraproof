@@ -53,7 +53,7 @@ root. No host Python package installation is needed for the Docker commands belo
 
 ```sh
 make image
-IMAGE=$(docker image inspect --format '{{.Id}}' faces12-campaign:1.0.1)
+IMAGE=$(docker image inspect --format '{{.Id}}' faces12-campaign:1.0.2)
 IO="$HOME/faces12-full"
 mkdir -p "$IO"
 printf '%s\n' "$IMAGE" > "$IO/image-id.txt"
@@ -210,7 +210,7 @@ One container is one worker. The host wrapper `pipeline/faces12-worker.sh` hides
 details. It controls Docker only: process execution, journals and audits run in Linux inside
 the container. The image is `faces12-campaign:VERSION` (built by `docker/release/Dockerfile`,
 validated by `docker/release/validate.sh`; [RELEASE](RELEASE.md)); name the one you built with
-`--image` or `POLYHEDRAPROOF_IMAGE` (default `faces12-campaign:1.0.1`).
+`--image` or `POLYHEDRAPROOF_IMAGE` (default `faces12-campaign:1.0.2`).
 
 ```sh
 W="bash pipeline/faces12-worker.sh"
@@ -254,45 +254,40 @@ the run is refused (`run.policy_changed`).
 | `--image IMAGE` | the image, for every command that starts a container; `status` of a stopped worker is one of them |
 | `--campaign FILE`, `--shard FILE` | below `--io`; the campaign defaults to `campaign.json`, a shard is optional |
 | `--inbox DIR`, `--outbox DIR`, `--export DIR` | below `--io`; defaults `inbox`, `outbox`, `export` |
-| `--user UID:GID` | the user the worker runs as: by default the caller's IDs; never 0. In `v1.0.0` and `v1.0.1` only UID 1000 works ([below](#the-workers-user-uid-1000)) |
+| `--user UID:GID` | the user the worker runs as: by default the caller's IDs; never 0 ([below](#the-workers-user)) |
 | `--prefix P` | the name prefix in place of `faces12` |
 | `--to DIR`, `--from ARCHIVE` | for `backup` and `restore` ([below](#backups-and-the-recovery-point)) |
 
-### The worker's user: UID 1000
+### The worker's user
 
-In releases `v1.0.0` and `v1.0.1` a worker started by the wrapper works only as the user with
-UID 1000 (the GID does not matter). The image creates `/work/results` and `/work/scratch` owned
-by `1000:1000` with mode `750`. `launch` gives the empty volumes to the worker's user, but while
-a volume is still empty, Docker copies the owner of the image's directory onto it again at every
-later mount. A worker with any other UID then stops at once with `Permission denied:
-/work/results` (exit 3). The same happens to `start` and `recreate`, to `backup` and `restore`
-(exit 5), to `status` of a stopped worker whose volume is still empty, and to the two-worker run
-of `docker/release/validate.sh`, which starts its workers through the wrapper. `selfcheck` runs
-as the image's own user: given another `--user`, its check that the volumes are writable fails.
+A worker started by the wrapper runs as the caller's UID and GID, or as the `--user` given,
+never as root. The image creates `/work/results` and `/work/scratch` owned by `1000:1000` with
+mode `750`. `launch` gives the two empty volumes to the worker's user, and the wrapper mounts
+them with `volume-nocopy` in every command, so that Docker does not copy the owner of the
+image's directories onto a volume while it is still empty. The worker must be able to write the
+`--io` directory: with a `--user` other than the caller, give that user write access to it.
+`selfcheck` runs as the image's own user: given another `--user`, its check that the volumes
+are writable fails.
 
-Check before the first `launch`:
+The wrapper of `v1.0.0` and `v1.0.1` mounted the volumes without `volume-nocopy`, and a worker
+it started worked only as UID 1000 (the GID does not matter): Docker gave an empty volume the
+image's owner again at every later mount, and a worker of any other UID stopped at once with
+`Permission denied: /work/results` (exit 3). The same happened to `start` and `recreate`, to
+`backup` and `restore` (exit 5), to `status` of a stopped worker whose volume was still empty,
+and to the two-worker run of `docker/release/validate.sh`. The fix is in the wrapper alone, so
+the wrapper of a later release also runs the images of those releases (`--image`) under any
+UID. With the wrapper of `v1.0.0` or `v1.0.1`, check `id -u` before the first `launch`: if it
+does not print `1000`, run the wrapper as a user with UID 1000 (under WSL and on cloud Ubuntu
+images this is usually the first user; otherwise `sudo useradd -m -u 1000 f12`, `sudo usermod
+-aG docker f12`, `sudo -iu f12`). Commands that mount only a host directory, such as the `f12`
+functions of this page, the `run` function of [QUICKSTART](QUICKSTART.md) and the commands of
+the campaign of the 59 formulas in [AUDITING](AUDITING.md#the-campaign-of-the-59-formulas),
+were never affected.
 
-```sh
-id -u                                  # must print 1000
-```
-
-If it prints another number, run the wrapper as a user with UID 1000. Under WSL and on cloud
-Ubuntu images this is usually the first user (on cloud images, `ubuntu`). Otherwise create one,
-give it Docker and work as that user, with an `--io` directory of its own:
-
-```sh
-sudo useradd -m -u 1000 f12            # refused if UID 1000 exists: then use that user
-sudo usermod -aG docker f12
-sudo -iu f12
-```
-
-`--user 1000:1000` given from another account has the same effect on the volumes, but the
-worker must then be able to write the `--io` directory. Commands that mount only a host
-directory, such as the `f12` functions of this page, the `run` function of
-[QUICKSTART](QUICKSTART.md) and the commands of the campaign of the 59 formulas in
-[AUDITING](AUDITING.md#the-campaign-of-the-59-formulas), are not affected. A
-later release is to mount the volumes with `volume-nocopy`, so that Docker no longer copies the
-image's owner onto them.
+`start` keeps the mounts of the container it starts. A container that the wrapper of `v1.0.0`
+or `v1.0.1` created for a UID other than 1000 therefore keeps failing at `start`, also with a
+later wrapper: use `recreate`, which keeps the volumes, gives a still empty volume to the
+worker's user again and mounts it with `volume-nocopy`.
 
 ### Ownership of work
 
@@ -334,7 +329,7 @@ need Docker, the release image you built and validated, and a checkout of this r
 wrapper; `IO` is an absolute host path.
 
 ```sh
-IMAGE=faces12-campaign:1.0.1                  # the tag of the validated image
+IMAGE=faces12-campaign:1.0.2                  # the tag of the validated image
 IO=/data/faces12/io                           # inputs, shards and the exported journal
 mkdir -p "$IO"                                # or Docker creates it, owned by root
 export POLYHEDRAPROOF_IMAGE="$IMAGE"          # the wrapper's default image
@@ -549,14 +544,13 @@ preflight error returns before any work.
 
 The container user is non-root (by default the caller's UID and GID). `launch` hands the two
 volumes to that user, as root in a throw-away container, only while they are empty; a volume
-that already holds files is never re-owned. In `v1.0.0` and `v1.0.1` this handover does not last
-for a UID other than 1000, because Docker gives an empty volume the image's owner again at the
-next mount ([the worker's user](#the-workers-user-uid-1000)). Evidence packages, retained proofs
-and snapshots are written read-only. The results and the work volumes, and the container layer,
-normally share one disk (on Docker Desktop, one virtual disk): `capacity` shows which mounts
-share a file system, and `--disk` must budget them together, leaving room for the image. The
-scheduler also groups paths on one device into one budget and keeps a default reserve of 2 GiB
-for each independent storage group.
+that already holds files is never re-owned. The wrapper mounts the volumes with `volume-nocopy`,
+so that the handover lasts ([the worker's user](#the-workers-user)). Evidence packages, retained
+proofs and snapshots are written read-only. The results and the work volumes, and the container
+layer, normally share one disk (on Docker Desktop, one virtual disk): `capacity` shows which
+mounts share a file system, and `--disk` must budget them together, leaving room for the image.
+The scheduler also groups paths on one device into one budget and keeps a default reserve of
+2 GiB for each independent storage group.
 
 ## Budgets and what happens when they do not fit
 

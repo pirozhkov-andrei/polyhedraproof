@@ -166,8 +166,9 @@ main() {
     fi
   done
 
-  # /dev/shm above the 2 GiB disk reserve for the cross-device tests, as in run.sh
-  if docker run --rm --init --network none --shm-size "${TEST_SHM_SIZE:-4g}" \
+  # /dev/shm above the 2 GiB disk reserve for the cross-device tests and no core files, as in
+  # run.sh
+  if docker run --rm --init --network none --ulimit core=0 --shm-size "${TEST_SHM_SIZE:-4g}" \
       -v "$root:/src:ro" "${images[0]}" \
       make test-all > "$out/test-all.log" 2>&1; then
     echo "make test-all: passed" >> "$summary"

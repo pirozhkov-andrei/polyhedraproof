@@ -180,7 +180,7 @@ Beyond the pages of the table above: [Reference](docs/REFERENCE.md) ·
 [Design decisions](docs/decisions/README.md) · [Release guide](docs/RELEASE.md) ·
 [Reporting a soundness problem](docs/SECURITY.md)
 
-Release **1.0.1**. The computation of the 59 formulas ran with release `v1.0.0`.
+Release **1.0.2**. The computation of the 59 formulas ran with release `v1.0.0`.
 Author: Andrei Pirozhkov ([ORCID 0009-0008-6901-7843](https://orcid.org/0009-0008-6901-7843)).
 [Repository](https://github.com/pirozhkov-andrei/polyhedraproof) · [License](#license) ·
 [Citation metadata](CITATION.cff) · [Changelog](CHANGELOG.md).

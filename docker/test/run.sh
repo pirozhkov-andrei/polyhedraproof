@@ -13,6 +13,11 @@
 # work directory there). Docker's default of 64 MiB is below the coordinator's 2 GiB disk
 # reserve, so the run would be refused before the crash the test needs;
 # TEST_SHM_SIZE (default 4g) sets its size.
+#
+# The suites kill their fake tools with SIGSEGV and SIGABRT hundreds of times: the core limit
+# of 0 (--ulimit core=0) keeps them from writing core files into the tests' directories when
+# the host's kernel.core_pattern is a file name. A pipe in the pattern ignores the limit and
+# is the host's to change: the CI workflow sets "|/bin/false" first.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -33,7 +38,7 @@ case "$action" in
     if [ $# -eq 0 ]; then
       set -- make test-all
     fi
-    docker run --rm --init --network none --shm-size "$shm" -v "$root:/src:ro" "$image" "$@"
+    docker run --rm --init --network none --ulimit core=0 --shm-size "$shm" -v "$root:/src:ro" "$image" "$@"
     ;;
   *)
     echo "usage: bash docker/test/run.sh build | run [COMMAND...]" >&2

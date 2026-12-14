@@ -25,6 +25,14 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
         with:
           python-version: ${{ matrix.python }}
+      - name: no crash handler on the host
+        # The suites kill their fake tools with SIGSEGV and SIGABRT hundreds of times. The
+        # runner's kernel.core_pattern hands every such crash to systemd-coredump and apport,
+        # whose processes (about 100 MiB each) pile up faster than they end, until the machine
+        # runs out of memory ("memory budget 0"). The pattern is the host's: a container cannot
+        # opt out of it, and a core limit of 0 does not help: it is not enforced for a pipe
+        # (core(5)). "|/bin/false" takes each crash and writes nothing.
+        run: sudo sysctl -w 'kernel.core_pattern=|/bin/false'
       - run: python -m venv .venv
       - run: make install-dev PYTHON=.venv/bin/python
       - run: make lint PYTHON=.venv/bin/python
@@ -39,5 +47,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+      - name: no crash handler on the host
+        # The suites kill their fake tools with SIGSEGV and SIGABRT hundreds of times. The
+        # runner's kernel.core_pattern hands every such crash to systemd-coredump and apport,
+        # whose processes (about 100 MiB each) pile up faster than they end, until the machine
+        # runs out of memory ("memory budget 0"). The pattern is the host's: a container cannot
+        # opt out of it, and a core limit of 0 does not help: it is not enforced for a pipe
+        # (core(5)). "|/bin/false" takes each crash and writes nothing.
+        run: sudo sysctl -w 'kernel.core_pattern=|/bin/false'
       - run: bash docker/test/run.sh build
       - run: bash docker/test/run.sh run

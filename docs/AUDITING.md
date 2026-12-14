@@ -32,16 +32,19 @@ not part of the result.
    and cake_lpr, and only inside the declared Linux test image
    (`bash docker/test/run.sh build`, then `bash docker/test/run.sh run` from a full clone of the
    source). A green `make test-fast` does not give the same assurance: it skips the tests
-   that need the real tools.
+   that need the real tools. The suites crash their fake tools hundreds of times: on a host
+   whose `kernel.core_pattern` pipes crashes to `systemd-coredump` or `apport`, set
+   `sudo sysctl -w 'kernel.core_pattern=|/bin/false'` first, or the crash handlers can take
+   the machine's memory ([RELEASE](RELEASE.md#2-the-complete-test-run-and-the-article)).
 3. **Check the image.** `bash docker/release/validate.sh /path/outside/the/checkout/validation`
    builds the release image twice without cache and compares the hashes of the tools, the
    helper, their sources, the three wheels, the source archive, the 59 formulas, every
    installed file and the release provenance document without its time of recording; it
    then runs the image's `selfcheck`, the tests of the image and of the wrapper, and a
    two-worker run in containers of the image with crashes, a handoff, certification and a
-   strict audit ([RELEASE](RELEASE.md)). In `v1.0.0` and `v1.0.1` run it as a user with UID
-   1000: the two-worker run starts its workers through the wrapper
-   ([RUNNING](RUNNING.md#the-workers-user-uid-1000)). Image IDs, layer timestamps and sdists are
+   strict audit ([RELEASE](RELEASE.md)). The `validate.sh` of `v1.0.0` and `v1.0.1` must run as
+   a user with UID 1000: its two-worker run starts its workers through the wrapper of that
+   release ([RUNNING](RUNNING.md#the-workers-user)). Image IDs, layer timestamps and sdists are
    not compared.
 4. **Check the formulas and the controls.**
 
@@ -159,10 +162,10 @@ campaign document with its 59 bundles, the 59 journals, the certificate, the aut
 their seeds, and a README whose section *How to check* gives every command of the steps below.
 All steps run on Linux x86-64 with Docker, in the release image of release `v1.0.0`, the one that
 ran the computation, except the independent certifier, which needs only Python 3.10 or newer.
-Use that image, not the one of a later release. The image of `v1.0.1` is another build: its
-cubeproof sources differ in the version number, so a strict audit in it reproves the leaves
-refuted by unit propagation instead of matching them and exits with code 1. You can stop after
-any step. Compare what you obtain with the identifiers of
+Use that image, not the one of a later release. The images of `v1.0.1` and `v1.0.2` are other
+builds: their cubeproof sources differ in the version number, so a strict audit in them
+reproves the leaves refuted by unit propagation instead of matching them and exits with code 1.
+You can stop after any step. Compare what you obtain with the identifiers of
 [STATUS](../STATUS.md#the-computation), which the article repeats in its appendix B.
 
 | Step | What it establishes | Cost |
@@ -195,8 +198,9 @@ step 2 unpacks the files, and its steps 3 to 5 are steps 3 to 5 here. In the com
 `IMAGE` is the image loaded in step 2 (the tag that `docker load` prints, or its ID), `SRC` the
 unpacked source archive of `v1.0.0`, and `io` the directory into which the campaign, the
 journals and the certificate of the dataset are unpacked. The commands below mount only `io`, so
-they run under any UID: the UID 1000 requirement of the wrapper concerns only the volumes of a
-worker started by the wrapper ([RUNNING](RUNNING.md#the-workers-user-uid-1000)).
+they run under any UID: the UID 1000 requirement of the wrapper of `v1.0.0` and `v1.0.1`
+concerned only the volumes of a worker started by that wrapper
+([RUNNING](RUNNING.md#the-workers-user)).
 
 ```sh
 f12() { docker run --rm --init --network none --cap-drop ALL --security-opt no-new-privileges \

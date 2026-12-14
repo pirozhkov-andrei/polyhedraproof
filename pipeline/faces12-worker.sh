@@ -22,7 +22,7 @@
 #                    worker name of the journal, and the names PREFIX-NAME (container),
 #                    PREFIX-results-NAME and PREFIX-work-NAME (volumes)
 #   --io DIR         host directory mounted at /io: campaign, shards, inbox, outbox, export
-#   --image IMAGE    default $POLYHEDRAPROOF_IMAGE, else faces12-campaign:1.0.1
+#   --image IMAGE    default $POLYHEDRAPROOF_IMAGE, else faces12-campaign:1.0.2
 #   --campaign FILE  below --io (default campaign.json); --shard FILE below --io (optional)
 #   --inbox DIR --outbox DIR --export DIR   below --io (defaults inbox, outbox, export)
 #   --user UID:GID   the user the worker runs as (default: the caller's ids; never 0)
@@ -50,7 +50,7 @@ case "$command" in
 esac
 
 worker= io= campaign=campaign.json shard= inbox=inbox outbox=outbox export=export
-image=${POLYHEDRAPROOF_IMAGE:-faces12-campaign:1.0.1}
+image=${POLYHEDRAPROOF_IMAGE:-faces12-campaign:1.0.2}
 user= prefix=faces12 to= from=
 extra=()
 while [ $# -gt 0 ]; do
@@ -81,6 +81,13 @@ container="$prefix-$worker"
 results_volume="$prefix-results-$worker"
 work_volume="$prefix-work-$worker"
 label="org.polyhedraproof.worker=$worker"
+# The two volumes are mounted with volume-nocopy. Without it Docker copies the owner of the
+# image's mount point (1000:1000) onto a volume at every mount while the volume is empty, which
+# would undo init-volumes for a worker of any other UID.
+results_rw="type=volume,src=$results_volume,dst=/work/results,volume-nocopy"
+work_rw="type=volume,src=$work_volume,dst=/work/scratch,volume-nocopy"
+results_ro="$results_rw,readonly"
+work_ro="$work_rw,readonly"
 
 # the user a new container runs as; asked for only by the commands that start one
 need_user() {
@@ -149,7 +156,7 @@ init_volumes() {
   ensure_volume "$results_volume" results
   ensure_volume "$work_volume" work
   docker run --rm --init --network none --user 0:0 \
-    -v "$results_volume:/work/results" -v "$work_volume:/work/scratch" \
+    --mount "$results_rw" --mount "$work_rw" \
     "$image" init-volumes "$user"
 }
 
@@ -173,7 +180,7 @@ launch() {
   init_volumes
   docker run -d --name "$container" --init --network none --user "$user" \
     --label "$label" --label "org.polyhedraproof.io=$hostio" \
-    -v "$results_volume:/work/results" -v "$work_volume:/work/scratch" \
+    --mount "$results_rw" --mount "$work_rw" \
     -v "$hostio:/io" \
     "$image" "${args[@]}" ${extra[@]+"${extra[@]}"}
   echo "launched $container (results $results_volume, work $work_volume, io $hostio)"
@@ -205,7 +212,7 @@ case "$command" in
         status --results /work/results ${extra[@]+"${extra[@]}"} || true
     elif volume_exists "$results_volume"; then
       need_user
-      docker run --rm --init --network none --user "$user" -v "$results_volume:/work/results:ro" \
+      docker run --rm --init --network none --user "$user" --mount "$results_ro" \
         "$image" status --results /work/results ${extra[@]+"${extra[@]}"} || true
     else
       echo "no results volume $results_volume"
@@ -215,7 +222,7 @@ case "$command" in
   capacity)
     require_volumes
     docker run --rm --init --network none --user "$user" \
-      -v "$results_volume:/work/results:ro" -v "$work_volume:/work/scratch:ro" \
+      --mount "$results_ro" --mount "$work_ro" \
       "$image" capacity ;;
   example)
     hostio=$(host_io)
@@ -228,7 +235,7 @@ case "$command" in
     dest=$(cd "$to" && pwd -P)
     no_colon --to "$dest"
     docker run --rm --init --network none --user "$user" \
-      -v "$results_volume:/work/results:ro" -v "$dest:/backup" \
+      --mount "$results_ro" -v "$dest:/backup" \
       "$image" backup-results /backup "$results_volume-$(date -u +%Y%m%dT%H%M%SZ).tar" ;;
   restore)
     [ "$(container_state)" != running ] || die "stop the worker before a restore"
@@ -237,6 +244,6 @@ case "$command" in
     no_colon --from "$source_dir"
     init_volumes
     docker run --rm --init --network none --user "$user" \
-      -v "$results_volume:/work/results" -v "$source_dir:/backup:ro" \
+      --mount "$results_rw" -v "$source_dir:/backup:ro" \
       "$image" restore-results "/backup/$(basename "$from")" ;;
 esac

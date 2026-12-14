@@ -10,7 +10,7 @@ result about the mathematical question: what is established is stated in
 
 The version is declared once per distribution (`pyproject.toml` and `__version__` of each
 package, and the pins of the meta-package at the root); the architecture tests fail unless
-all agree. The examples below use 1.0.1.
+all agree. The examples below use 1.0.2.
 
 ## 1. Checks in a source checkout
 
@@ -34,6 +34,12 @@ bash docker/test/run.sh build   # the test image, with the pinned CaDiCaL and ca
 bash docker/test/run.sh run     # make test-all inside it
 make paper                      # build the article twice and check the PDF
 ```
+
+The suites crash their fake tools hundreds of times. On a host whose `kernel.core_pattern`
+pipes crashes to a handler such as `systemd-coredump` or `apport`, the handlers can pile up
+and take the machine's memory; the CI workflow sets `sudo sysctl -w
+'kernel.core_pattern=|/bin/false'` first, and a host of your own may need the same for the
+run.
 
 `make test-all` runs only inside the test image, from a full clone (not a `git worktree`); it
 includes the slow tests (all-map encoder comparisons, the census, all 59 formula hashes) and
@@ -61,16 +67,16 @@ enter the source archive. Read the list before packaging.
 make bundle
 ```
 
-writes the deterministic archive `dist/polyhedraproof-1.0.1-source.tar.gz` and prints its
+writes the deterministic archive `dist/polyhedraproof-1.0.2-source.tar.gz` and prints its
 SHA-256; it is `python3 -m faces12_campaign release bundle --root . --output FILE --author
-NAME`. The archive has one top-level directory, `polyhedraproof-1.0.1/`, with the listed
+NAME`. The archive has one top-level directory, `polyhedraproof-1.0.2/`, with the listed
 files and the manifest `SOURCE_MANIFEST.json` (format `faces12-source-bundle-1`). Check it
 from the unpacked copy, with an installed copy of the packages:
 
 ```sh
-mkdir -p /tmp/release && tar -xzf dist/polyhedraproof-1.0.1-source.tar.gz -C /tmp/release
+mkdir -p /tmp/release && tar -xzf dist/polyhedraproof-1.0.2-source.tar.gz -C /tmp/release
 export PYTHONDONTWRITEBYTECODE=1    # no unlisted compiled files in the unpacked tree
-python3 -m faces12_campaign release verify --directory /tmp/release/polyhedraproof-1.0.1
+python3 -m faces12_campaign release verify --directory /tmp/release/polyhedraproof-1.0.2
 ```
 
 `release verify` compares every file with the manifest and refuses missing, unlisted or
@@ -78,7 +84,7 @@ changed files and symbolic links. Build the Python distributions from this clean
 each package and the meta-package at the root:
 
 ```sh
-cd /tmp/release/polyhedraproof-1.0.1
+cd /tmp/release/polyhedraproof-1.0.2
 for p in packages/cubeproof packages/neighbourly packages/faces12-campaign .; do
     python3 -m build --outdir dist "$p"
 done
@@ -131,10 +137,10 @@ looked up on `PATH`. The image installs the three wheels it pins; the root distr
 installed by `make test-installed` instead.
 
 ```sh
-make image                      # docker build ... -t faces12-campaign:1.0.1 .
-docker run --rm --init --network none faces12-campaign:1.0.1 selfcheck
-docker run --rm --init --network none faces12-campaign:1.0.1 provenance > provenance.json
-docker run --rm --init --network none faces12-campaign:1.0.1 help
+make image                      # docker build ... -t faces12-campaign:1.0.2 .
+docker run --rm --init --network none faces12-campaign:1.0.2 selfcheck
+docker run --rm --init --network none faces12-campaign:1.0.2 provenance > provenance.json
+docker run --rm --init --network none faces12-campaign:1.0.2 help
 ```
 
 `make image` tags the image `faces12-campaign:VERSION` with the version of the packages; set
@@ -174,9 +180,9 @@ tags the first build `faces12-campaign:VERSION` (or the tag given as second argu
 that skipped the two-worker run can exit 0 but gives no tag. It needs `python3` (3.10 or
 later) with `pytest` on the host. Keep the output directory with the release; its
 `summary.txt` lists the image ID and the hashes of every log.
-In `v1.0.0` and `v1.0.1` it must run as a user with UID 1000: its two-worker run starts the
-workers through the wrapper, which works only under that UID
-([RUNNING](RUNNING.md#the-workers-user-uid-1000)).
+In `v1.0.0` and `v1.0.1` it had to run as a user with UID 1000: its two-worker run starts the
+workers through the wrapper, which worked only under that UID in those releases
+([RUNNING](RUNNING.md#the-workers-user)).
 
 The two builds are tagged `faces12-release-validate:ID-1` and `faces12-release-validate:ID-2`.
 `ID` names the run: by default the UTC time, the process ID and the name of the output
@@ -206,18 +212,19 @@ python3 tests/endtoend/cluster/cluster_installed.py IMAGE OUTDIR
 is the check of several workers against the release image, and `validate.sh` runs it on the
 first build (`cluster.log`, `cluster-installed/`). `IMAGE` is a tag or digest of a built release
 image, and `OUTDIR` a directory of its own, best outside the checkout: the script replaces it,
-and an existing `OUTDIR` is deleted first. Two workers of one small campaign (three pigeonhole
-formulas, created and planned for two machines inside the image) run in containers of the image,
-driven only through `pipeline/faces12-worker.sh` and `docker kill`. One worker answers a handoff
-request, each is killed and started again, one is stopped cleanly and started, and the container
-of the other is recreated on its volumes. At the end the exported journals must equal the
+and an existing `OUTDIR` is deleted first. Two workers of one small campaign (four pigeonhole
+formulas, created and planned for two machines inside the image, with weights that give each
+machine a large share of the work) run in containers of the image, driven only through
+`pipeline/faces12-worker.sh` and `docker kill`. One worker answers a handoff request, each is
+killed and started again, one is stopped cleanly and started, and the container of the other
+is recreated on its volumes. At the end the exported journals must equal the
 journals in the results volumes; the certifier of the image and the main and independent
 certifiers of the checkout must write byte-identical PROVED certificates; and the strict audit
 of every used leaf and `verify-retained` of the retained proofs must pass in the image. It
 writes `OUTDIR/transcript.log` (every command with its output and exit code) and
 `OUTDIR/result.json` (the facts and a list `problems`), and exits 0 when that list is empty, 1
 otherwise, 2 for a wrong number of arguments. It needs Docker, `bash` and `python3` on the host,
-runs from a checkout or an unpacked source archive, takes three to five minutes on an 8-core
+runs from a checkout or an unpacked source archive, takes five to seven minutes on an 8-core
 machine and is not a performance measurement. It removes only the containers and volumes of its
 own two workers (`e2e-installed-a-TAG`, `e2e-installed-b-TAG`); `E2E_CLUSTER_KEEP_WORKERS=1`
 keeps them.

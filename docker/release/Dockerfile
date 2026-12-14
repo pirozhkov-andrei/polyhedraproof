@@ -1,7 +1,7 @@
 # The installed release image (specification §14).
 #
-#   docker build --platform linux/amd64 -f docker/release/Dockerfile -t faces12-campaign:1.0.1 .
-#   docker run --rm --init --network none faces12-campaign:1.0.1 selfcheck
+#   docker build --platform linux/amd64 -f docker/release/Dockerfile -t faces12-campaign:1.0.2 .
+#   docker run --rm --init --network none faces12-campaign:1.0.2 selfcheck
 #
 # The image installs built artifacts, never the checkout: the `artifacts` stage builds an
 # sdist of each package, the wheel from that sdist and the deterministic source archive of
@@ -102,7 +102,9 @@ COPY docker/release/release_entrypoint.py /opt/faces12/entrypoint.py
 
 # Install the wheels only (no index, no checkout), compile them with hash-checked .pyc files
 # (reproducible, unlike timestamped ones), record the installation, then hand the volume
-# mount points to the non-root user. Docker copies this ownership into a new named volume.
+# mount points to the non-root user. Docker copies this ownership into an empty named volume
+# mounted without volume-nocopy; the wrapper mounts with volume-nocopy, and init-volumes gives
+# a new volume to the worker's user.
 RUN python3 -m venv /opt/faces12/venv \
     && /opt/faces12/venv/bin/python -m pip install --no-cache-dir --no-index --no-compile \
         --find-links /opt/faces12/artifacts/wheels -r /opt/faces12/artifacts/requirements.txt \

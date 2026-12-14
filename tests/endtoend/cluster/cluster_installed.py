@@ -7,13 +7,18 @@ started, stopped, crashed and recreated only through ``pipeline/faces12-worker.s
 ``docker kill``:
 
 1. The campaign (pigeonhole 7->6 and 8->7 split statically by three variables, pigeonhole
-   11->10 by one; 1 s leaves, so the pigeonhole 11->10 halves split further) is created and
-   planned for two machines **inside the image** (``cubeproof bundle import``, ``campaign
-   create``, ``shard``) with the image's admitted tools; the second machine gets a byte copy
-   of the immutable inputs.
-2. Worker A (transient) is launched with shard 1; a handoff request is answered while it runs
-   (``docker exec ... cubeproof handoff --wait-ms``); then A is crashed (``docker kill``, i.e.
-   SIGKILL of the container's process tree) and started again.
+   11->10 and the same formula with its clauses in reverse order by one; 1 s leaves, so the
+   halves of the two large formulas split further) is created and planned for two machines
+   **inside the image** (``cubeproof bundle import``, ``campaign create``, ``shard`` with
+   weights) with the image's admitted tools; the second machine gets a byte copy of the
+   immutable inputs. Nearly all the work of a large formula lies in its half ``[-1]`` (about
+   44 s of CaDiCaL against 3 s for ``[1]``), and the weights give one such half to each
+   machine, so that both workers are still at work when they are crashed and stopped below.
+   (With one large formula and no weights, its two halves went to the first machine, and the
+   second could end its small shard before its crash.)
+2. Worker A (transient) is launched with shard 1; a handoff request for one node is answered
+   while it runs (``docker exec ... cubeproof handoff --wait-ms``); then A is crashed
+   (``docker kill``, i.e. SIGKILL of the container's process tree) and started again.
 3. The published shard is delivered into B's inbox (the user's file transfer); worker B
    (retain mode) is launched with shard 2, crashed after it accepted both shards, started again.
 4. A is stopped cleanly (``stop``, ``docker stop -t 120``) and started; B's container is
@@ -27,7 +32,7 @@ Host paths contain spaces on purpose. Everything goes below OUT_DIR: ``transcrip
 command, its output and exit code) and ``result.json`` (facts and ``problems``; exit 0 when
 empty). Only the containers and volumes of its own two workers (``e2e-installed-a-TAG``,
 ``e2e-installed-b-TAG``) are removed, before and after the run (``E2E_CLUSTER_KEEP_WORKERS=1``
-keeps them afterwards). Duration on an 8-core host: about five minutes. Not a performance
+keeps them afterwards). Duration on an 8-core host: about six minutes. Not a performance
 measurement.
 """
 
@@ -52,14 +57,33 @@ for _path in (HERE.parent / "single", REPO / "tests", REPO / "packages" / "cubep
 
 import e2e_harness as e2e  # noqa: E402
 
-from cubeproof.base.canonical_json import document_bytes  # noqa: E402
+from cubeproof.base.canonical_json import document_bytes, json_sha256  # noqa: E402
 from cubeproof.contracts.identity import node_id, split_id  # noqa: E402
 
 WRAPPER = REPO / "pipeline" / "faces12-worker.sh"
 ENTRY = ("/opt/faces12/venv/bin/python", "-I", "/opt/faces12/entrypoint.py")
 SOLVER_ARGV = ["-q", "--lrat"]
-FORMULAS = {"php6": 6, "php7": 7, "php10": 10}
-SPLIT = {"php6": [1, 2, 3], "php7": [1, 2, 3], "php10": [1]}
+FORMULAS = {"php6": 6, "php7": 7, "php10": 10, "php10r": 10}  # "r": the clauses reversed
+SPLIT = {"php6": [1, 2, 3], "php7": [1, 2, 3], "php10": [1], "php10r": [1]}
+#: The planner's cost of the halves of the two large formulas (every other node costs 1): the
+#: largest costs are dealt first, each to the machine with the smallest load.
+WEIGHTS = {("php10", -1): 40, ("php10r", -1): 40, ("php10", 1): 3, ("php10r", 1): 3}
+
+
+def formula(key: str) -> bytes:
+    """The pigeonhole formula of ``key``; for a key ending in ``r`` its clauses reversed."""
+    data = e2e.pigeonhole_formula(FORMULAS[key])
+    if not key.endswith("r"):
+        return data
+    lines = data.splitlines(keepends=True)
+    header = [x for x in lines if x.startswith((b"p ", b"c"))]
+    return b"".join(header + [x for x in lines if x not in header][::-1])
+
+
+def results_mount(worker: str) -> str:
+    """A worker's results volume, read-only, mounted as the wrapper mounts it (no copy of the
+    image's mount point onto an empty volume)."""
+    return f"type=volume,src=faces12-results-{worker},dst=/work/results,readonly,volume-nocopy"
 
 
 class Run:
@@ -104,10 +128,12 @@ class Run:
     def in_image(
         self, *args: str, mounts: Sequence[tuple[str, str]] = ()
     ) -> subprocess.CompletedProcess[str]:
+        """Run the image as the caller; a mount is ``(HOST, TARGET)`` for ``-v``, or
+        ``(SPEC, "")`` for ``--mount SPEC``."""
         user = f"{os.getuid()}:{os.getgid()}"
         argv = ["docker", "run", "--rm", "--init", "--network", "none", "--user", user]
         for source, target in mounts:
-            argv += ["-v", f"{source}:{target}"]
+            argv += ["--mount", source] if target == "" else ["-v", f"{source}:{target}"]
         return self.sh(*argv, self.image, *args)
 
     def state(self, worker: str) -> str:
@@ -121,9 +147,9 @@ class Run:
     def records(self, worker: str) -> list[dict[str, Any]]:
         """The complete records of a worker's journal, read from its results volume."""
         done = subprocess.run(
-            ["docker", "run", "--rm", "--network", "none", "--entrypoint", "cat", "-v",
-             f"faces12-results-{worker}:/work/results:ro", self.image,
-             "/work/results/journal.jsonl"],
+            ["docker", "run", "--rm", "--network", "none", "--user",
+             f"{os.getuid()}:{os.getgid()}", "--entrypoint", "cat", "--mount",
+             results_mount(worker), self.image, "/work/results/journal.jsonl"],
             capture_output=True, check=False,
         )  # fmt: skip
         data = done.stdout[: done.stdout.rfind(b"\n") + 1]
@@ -178,10 +204,12 @@ class Run:
         inputs = io / "inputs"
         inputs.mkdir(parents=True)
         entries = []
-        for key, holes in FORMULAS.items():
-            data = e2e.pigeonhole_formula(holes)
+        hashes: dict[str, str] = {}
+        for key in FORMULAS:
+            data = formula(key)
             (inputs / f"{key}.cnf").write_bytes(data)
-            entries.append((hashlib.sha256(data).hexdigest(), SPLIT[key]))
+            hashes[key] = hashlib.sha256(data).hexdigest()
+            entries.append((hashes[key], SPLIT[key]))
         entries.sort(key=lambda e: split_id(node_id(e[0], []), e[1]))
         policy = e2e.pinned_policy(2, leaf_default_ms=1000).to_json()
         (inputs / "policy.json").write_bytes(document_bytes(policy))
@@ -217,13 +245,20 @@ class Run:
             "--root-split", "static:/io/inputs/prefixes.json", "--author", "e2e-installed",
             "-o", "/io/campaign.json", mounts=mount,
         )  # fmt: skip
-        planned = self.in_image(
-            "cubeproof", "shard", "--campaign", "/io/campaign.json", "--machines", "2",
-            "-o", "/io/shards", mounts=mount,
-        )  # fmt: skip
-        if created.returncode != 0 or planned.returncode != 0:
+        planned = None
+        if created.returncode == 0:
+            campaign_id = json_sha256(json.loads((io / "campaign.json").read_bytes()))
+            costs = {node_id(hashes[key], [lit]): cost for (key, lit), cost in WEIGHTS.items()}
+            weights = {"format": "cubeproof-weights-1", "campaign": campaign_id, "costs": costs}
+            (inputs / "weights.json").write_bytes(document_bytes(weights))
+            planned = self.in_image(
+                "cubeproof", "shard", "--campaign", "/io/campaign.json", "--machines", "2",
+                "--weights", "/io/inputs/weights.json", "-o", "/io/shards", mounts=mount,
+            )  # fmt: skip
+        if created.returncode != 0 or planned is None or planned.returncode != 0:
             self.problems.append(
-                f"campaign create {created.returncode}, shard {planned.returncode}"
+                f"campaign create {created.returncode}, "
+                f"shard {planned.returncode if planned else 'not run'}"
             )
             return False
         for name in ("campaign.json", "bundles", "shards"):
@@ -254,7 +289,7 @@ class Run:
             self.problems.append("worker A made no progress")
         asked = self.sh(
             "docker", "exec", f"faces12-{a}", *ENTRY, "cubeproof", "handoff", "--results",
-            "/work/results", "--nodes", "3", "--output-name", "gift", "--wait-ms", "120000",
+            "/work/results", "--nodes", "1", "--output-name", "gift", "--wait-ms", "120000",
         )  # fmt: skip
         answer = e2e._document(asked.stdout) or {}
         self.facts["handoff"] = {
@@ -288,8 +323,15 @@ class Run:
         if not accepted:
             self.problems.append("worker B did not accept the delivered shard while running")
         self.note("crash of worker B: docker kill")
-        self.sh("docker", "kill", f"faces12-{b}", check=True)
+        killed = self.sh("docker", "kill", f"faces12-{b}")
         self.facts["b_after_kill"] = self.state(b)
+        if killed.returncode != 0:
+            ended = self.facts["b_after_kill"].startswith("exited 0")
+            self.problems.append(
+                "worker B had ended before its crash"
+                if ended
+                else f"docker kill faces12-{b}: exit {killed.returncode}"
+            )
         self.wrapper("start", b)
         time.sleep(5.0)
         self.note("clean stop and start of worker A; recreation of worker B's container")
@@ -368,7 +410,7 @@ class Run:
             "cubeproof", "verify-retained", "--campaign", "/io/campaign.json", "--journals",
             f"/io/export/{journals[b].name}", "--proofs-root", "/work/results", "--results",
             "/io/verify/results", "--work", "/io/verify/work", "--worker", "verify",
-            mounts=[(str(self.io[b]), "/io"), (f"faces12-results-{b}", "/work/results:ro")],
+            mounts=[(str(self.io[b]), "/io"), (results_mount(b), "")],
         )  # fmt: skip
         document = e2e._document(verified.stdout) or {}
         self.facts["verify_retained"] = document

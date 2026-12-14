@@ -20,7 +20,7 @@
   pdftitle={Twelve pairwise adjacent faces: a chirotope reduction and a computer-assisted proof of non-existence},
   pdfauthor={Andrei Pirozhkov},
   pdfsubject={Non-existence of a neighbourly polyhedral surface with twelve faces},
-  pdfkeywords={polyhedral surfaces, oriented matroids, SAT, LRAT, computer-assisted proof, reproducibility}
+  pdfkeywords={neighbourly polyhedra, oriented matroids, chirotopes, polyhedral realizability, SAT, verified proof checking}
 }
 \emergencystretch=1em
 
@@ -59,33 +59,36 @@
 
 \title[Twelve pairwise adjacent faces]{Twelve pairwise adjacent faces:\\ a chirotope reduction and\\ a computer-assisted proof of non-existence}
 
-\author[Twelve pairwise adjacent faces]{Andrei Pirozhkov}
+\author{Andrei Pirozhkov}
 \thanks{Email: \href{mailto:pirozhkov.andrey.u@gmail.com}{\texttt{pirozhkov.andrey.u@gmail.com}}.
   ORCID: \href{https://orcid.org/0009-0008-6901-7843}{0009-0008-6901-7843}.}
-\date{1 December 2026}
+\date{14 December 2026}
 
 \subjclass[2020]{Primary 52B70; Secondary 52C40, 05C10, 68V15}
 \keywords{neighbourly polyhedra, oriented matroids, chirotopes, polyhedral realizability, SAT, verified proof checking}
 
 \begin{abstract}
-We give a computer-assisted proof that no closed embedded polyhedral surface in $\RR^3$ consists
-of twelve faces that are simple planar polygonal disks with pairwise distinct supporting planes
-such that the intersection of any two faces is a single common edge of both. Such a surface would
-have genus $6$ and realize one of $59$ combinatorial maps.
+We give a computer-assisted proof that no closed embedded polyhedral
+surface in $\RR^3$ consists of twelve simple planar polygonal disks whose
+supporting planes are pairwise distinct and whose pairwise intersections
+are single common edges. Such a surface would have genus $6$ and realize
+one of $59$ combinatorial maps.
 
-We show that any realization can be moved into general position, and we encode necessary
-geometric conditions --- simplicity of the faces, the parity of boundary crossings and the local
-geometry at the vertices --- by the signs of the determinants formed by the twelve face planes
-and the plane at infinity, which form a uniform rank-$4$ chirotope. This yields $59$ explicit
-Boolean formulas, one for each map, whose unsatisfiability implies the theorem.
+We show that any realization can be perturbed into general position.
+The signs of the $4\times4$ determinants formed from the twelve face
+covectors and the covector of the plane at infinity then define a uniform
+rank-$4$ chirotope. We use these signs to encode necessary conditions
+on face boundaries, crossing parities and vertex geometry, obtaining
+one Boolean formula per map.
 
-We refuted all $59$ formulas in a computer-assisted computation. It splits them into
-$1\,385\,631$ leaf cases, each closed by an LRAT refutation recorded as accepted by the formally
-verified checker \texttt{cake\_lpr}, and two separately written certifiers agree that the leaves
-cover every formula. The proof traces were not retained; the software, the journals and the
-coverage certificate are published (doi:10.5281/zenodo.24678754), so that any or all
-refutations can be regenerated and checked. We state the assumptions of the computation
-explicitly.
+We refuted all $59$ formulas by splitting them into $1\,385\,631$ leaf
+cases. For each leaf, the computation recorded the acceptance of an LRAT
+refutation by the formally verified checker \texttt{cake\_lpr}. Two separately
+written programs confirmed full coverage from the journals. The proof
+traces were discarded after checking. The author recomputed $3\,450$
+distinct leaves and obtained matching proof hashes in every case. We
+publish the software, journals and coverage certificate to allow recomputation
+and state the assumptions on which the conclusion rests.
 \end{abstract}
 
 \maketitle
@@ -109,7 +112,7 @@ the next combinatorially admissible case of that model:
 \textup{(H1)--(H3)} below, with twelve faces, every two of which share an edge?
 \end{quote}
 
-The restriction to twelve is not arbitrary. Pairwise adjacency forces $E=\binom{n}{2}$ edges and, as
+Under (H1), pairwise adjacency forces $E=\binom{n}{2}$ edges and, as
 we show in Lemma~\ref{lem:trivalent}, every vertex of such a surface has degree three, whence
 $V=n(n-1)/3$ and
 \[
@@ -180,11 +183,11 @@ appeared on 28 September 2026, prove that a twelve-face polyhedron in which ever
 share exactly one edge has no non-trivial symmetry. Their method is close to ours: the signs of
 the determinants of the twelve face planes and the plane at infinity, the order of vertices
 along the lines of intersection, for some instances an orientation bit per face and at most one
-reflex corner per vertex, and SAT refutations with checked proofs. It differs in its scope and its
-tools: it adds the symmetry to the formulas and refutes $36$ symmetric instances, it encodes the chirotope by
-three-term Grassmann--Pl\"ucker relations and adds an explicit layer excluding edge--face
-contacts, and its DRAT proofs are checked by \texttt{drat-trim}; the asymmetric case is left
-open there. \thmA{} contains the conclusion of their Part~B for polyhedra satisfying (H1)--(H3)
+reflex corner per vertex, and SAT refutations with checked proofs. Their formulas impose symmetry
+and use three-term Grassmann--Pl\"ucker relations and an explicit layer excluding edge--face
+contacts. Of the $36$ symmetric instances refuted, $25$ suffice for the proof and $11$ are
+additional checks. Their DRAT proofs are checked by \texttt{drat-trim}. The asymmetric case is
+left open there. \thmA{} contains the conclusion of their Part~B for polyhedra satisfying (H1)--(H3)
 and removes the assumption of symmetry. The results of the present paper were obtained
 independently of that work.
 
@@ -202,14 +205,16 @@ topological and oriented-matroid facts used in them are identified by references
    twelve face planes and the plane at infinity form a uniform rank-$4$ chirotope. Every
    geometric predicate the argument needs --- the order of points on a line, betweenness inside
    an edge, the turn at a corner, the parity of boundary crossings along a ray --- is an exact
-   Boolean combination of bracket signs (Section~\ref{sec:dictionary}). This gives, for each map
-   $T$, a CNF formula $\Phi_T$: five layers $S,H,A,B,I$ and a gauge, satisfied by every
-   realization of $T$ (Theorem~\ref{thm:necessity}). Layers $S$, $H$ and $A$ say that the bracket
+   Boolean combination of bracket signs (Section~\ref{sec:dictionary}). For each map $T$ we construct
+   a CNF formula $\Phi_T$ with five layers $S,H,A,B,I$ and a gauge. Every realization of $T$ can be
+   perturbed into general position and normalized by the gauge to yield a satisfying assignment
+   of $\Phi_T$ (Theorem~\ref{thm:necessity}). Layers $S$, $H$ and $A$ say that the bracket
    signs form a uniform chirotope, encoded through $78$ linear orders rather than $411\,840$
    six-literal clauses; layers $B$ and $I$ say that each face boundary is simple, that each face
    is traversed in the orientation its crossing parity forces, and that no vertex carries two
-   reflex corners. In the formulas, embeddedness enters only through these layers: that two
-   distinct faces meet nowhere but along their common edge is used only locally, at the vertices. If all $59$ formulas are
+   reflex corners. Once the map and general position are fixed, the formulas use the condition
+   that two faces meet only in their common edge, (R3) of Definition~\ref{def:realization}, only
+   through the local vertex clauses. If all $59$ formulas are
    unsatisfiable, the Question has a negative answer (Corollary~\ref{cor:conditional}).
 \item \textbf{Checkable refutations.} A formula is unsatisfiable as soon as every leaf of a finite
    tree of case splits rooted at the empty cube is refuted (Theorem~\ref{thm:coverage}). We
@@ -260,11 +265,12 @@ accepting checker. The partition heuristic follows \cite{BattlemanReevesHeule202
 A \emph{polyhedron} is a compact closed surface $\Sigma\subset\RR^3$ without self-intersections that
 is a finite union of closed planar polygons, its \emph{faces}. Each face is a closed simple polygonal
 disk and is the closure in $\Sigma$ of a maximal connected relatively open subset of $\Sigma$
-contained in an affine plane. \emph{Edges} are the maximal
-straight segments of the union of face boundaries; degree-two subdivision points are suppressed, so
-faces and edges form a finite regular cell decomposition of $\Sigma$. Two faces \emph{share an edge}
-when their intersection is an edge of both. The polyhedron is \emph{neighbourly} when every two faces
-share an edge.
+contained in an affine plane. A \emph{vertex} is a point of $\Sigma$ that lies in at least three
+faces, and the \emph{edges} are the straight segments of the face boundaries between successive
+vertices; a point of a face boundary that lies in only two faces is not a vertex. The faces, edges
+and vertices must form a finite regular cell decomposition of $\Sigma$.
+Two faces are \emph{adjacent} if they share an edge. The polyhedron is \emph{neighbourly}
+if every pair of faces is adjacent.
 \end{definition}
 
 Three hypotheses are used throughout. Each is a standard convention, and each marks a place where a
@@ -273,8 +279,8 @@ wider reading of the word \emph{polyhedron} would leave a case uncovered.
 \begin{hypothesis}\label{hyp:H}\leavevmode
 \begin{enumerate}[label=\textup{(H\arabic*)},leftmargin=3.2em]
 \item The intersection of two faces is a common face of both: empty, a single common vertex, or a
-   single common edge. This is our polygonal-cell intersection convention; it forces \emph{exactly} one shared
-   edge per pair and, with Lemma~\ref{lem:trivalent}, trivalent vertices.
+   single common edge. In a neighbourly polyhedron this forces the intersection of each pair
+   of faces to be exactly one common edge and implies trivalence by Lemma~\ref{lem:trivalent}.
 \item Each face is a simple polygon: one boundary cycle, no holes.
 \item Distinct faces have distinct supporting planes.
 \end{enumerate}
@@ -308,7 +314,7 @@ In a neighbourly polyhedron satisfying \textup{(H1)}, every vertex has degree th
 \begin{proof}
 Let $v$ be a vertex. Because $\Sigma$ is a surface with a regular cell decomposition, the faces
 incident to $v$ occur in a cyclic order around $v$, consecutive ones sharing an edge through $v$;
-a degree-two vertex would make its two incident faces share both incident edges, contrary to (H1).
+by Definition~\ref{def:polyhedron} there are at least three of them.
 Thus the degree $d$ of $v$ is at least three. Suppose $d\ge 4$ and let
 $F^i,F^j$ be two incident faces that are not consecutive in that cyclic order. Their closed sectors at
 $v$ meet only in $v$, so no edge through $v$ is common to both. By neighbourliness they share an edge
@@ -452,12 +458,13 @@ Let $q$ be a realization. Each $F^f$ is a closed disk by (R2), and two of them m
 common edge $E(i,j)$ by (R3), which is an edge of both by construction.
 No fourth face $F^i$ contains a vertex $P_{fgh}$: by (R3) this point would lie on the three distinct
 boundary edges $E(i,f),E(i,g),E(i,h)$ of the simple polygon $F^i$, whereas a point of a simple polygon
-belongs to at most two of its edges. At $P_{fgh}$ the three incident edge lines are distinct by
-(R1), so no two incident segments join into one straight edge; consequently the edges are exactly
-the segments $E(i,j)$. Thus (H1) holds and the faces are pairwise adjacent.
+belongs to at most two of its edges.
 Nor can a third face $F^k$ meet the relative interior of $E(i,j)$: by (R3) the point would lie
 on both $E(k,i)$ and $E(k,j)$, which by (R2) can meet only at their common polygon vertex
 $P_{ijk}$, an endpoint of $E(i,j)$.
+So the points that lie in at least three faces are the points $P_{fgh}$ with $\{f,g,h\}\in T$,
+and consequently the edges are exactly
+the segments $E(i,j)$. Thus (H1) holds and the faces are pairwise adjacent.
 (H2) is (R2) and (H3) is (R4). $\Sigma$ is compact and closed as a finite union
 of disks whose boundary edges are each shared by exactly two of them. It is a $2$-manifold: an
 interior point of a face has a disk neighbourhood; a point in the relative interior of $E(i,j)$ has a
@@ -491,7 +498,7 @@ Finally (R4) is (H3).
 \subsection{The case list}
 
 \begin{lemma}[Oriented form]\label{lem:oriented}
-Let $\vec T$ be a set of $n(n-1)/3$ cyclically ordered triples containing every ordered pair $(a,b)$,
+Let $n\ge4$ and let $\vec T$ be a set of $n(n-1)/3$ cyclically ordered triples containing every ordered pair $(a,b)$,
 $a\ne b$, in exactly one triple. Then the underlying sets of $\vec T$ satisfy \textup{(M1)} and
 \textup{(M2)} if and only if for every $v$ the map $\sigma_v\colon b\mapsto c$, where
 $(v,b,c)\in\vec T$, is an $(n-1)$-cycle on $\{1,\dots,n\}\setminus\{v\}$. The orientable
@@ -521,8 +528,8 @@ orientable neighbourly maps are exactly those obtained this way.
 \end{proof}
 
 \begin{lemma}[Framing count]\label{lem:framing}
-Let $\mathcal{N}_n$ be the set of \emph{orientable} neighbourly maps on the label set
-$\{0,1,\dots,n-1\}$ whose link at $0$ is exactly the cycle $(1,2,\dots,n-1)$. Then
+For this count only, label the faces $0,1,\dots,n-1$. Let $\mathcal{N}_n$ be the set of
+\emph{orientable} neighbourly maps with these labels whose link at $0$ is the cycle $(1,2,\dots,n-1)$. Then
 \[
   |\mathcal{N}_n| \;=\; \sum_{C}\frac{2n(n-1)}{|\Aut(C)|},
 \]
@@ -536,8 +543,8 @@ tried to decide isomorphism.
 Orientability is invariant under relabelling, so it is enough to argue inside one class. Fix a class
 $C$ with representative $M_0$ and $a=|\Aut(C)|$. The labelled maps in $C$ are the
 $M_0^{\sigma}$, $\sigma\in S_n$, and $M_0^{\sigma}=M_0^{\tau}$ exactly when $\sigma\tau^{-1}\in\Aut$.
-Because the map is neighbourly, the link of a vertex $v$ of $M_0$ consists of all other $n-1$
-vertices, so a relabelling $\sigma$ with $M_0^\sigma\in\mathcal N_n$ is determined by the vertex
+Because the map is neighbourly, the link of a face $v$ of $M_0$ contains all other $n-1$
+face labels. Thus a relabelling $\sigma$ with $M_0^\sigma\in\mathcal N_n$ is determined by the face
 $v=\sigma^{-1}(0)$ --- $n$ choices --- together with a bijection from $\link(v)$ to
 $\{1,\dots,n-1\}$ carrying the link cycle of $v$ to $(1,2,\dots,n-1)$, of which there are exactly
 $2(n-1)$, one for each starting point and direction. Hence $2n(n-1)$ relabellings, and the members of
@@ -886,8 +893,8 @@ which is the claim.
 \end{proof}
 
 \begin{lemma}[One orientation bit per face]\label{lem:sf}
-For each face $f$ there is $s_f\in\FF$, depending on $f$ and the chosen traversal only, such that for
-every corner $(a,b)$ of $f$
+For the fixed realization and the chosen traversal of each face $f$, there is a single bit
+$s_f\in\FF$ such that for every corner $(a,b)$ of $f$
 \[
    \refl(f;a,b)\;:=\;\big[w(f;a,b)<0\big]\xor s_f
 \]
@@ -933,31 +940,25 @@ $\pi$. Near $V$ the region $F^f$ is the wedge bounded by the germs of $E(f,g)$ a
 is opposite to the first of those germs, so a point $V+\varepsilon\,d\in R$ with $\varepsilon>0$ small
 lies in $F^f$ exactly when the corner at $V$ is reflex.
 
-Now follow $R$ from $V$ to infinity. Far enough out it leaves the bounded region $F^f$; membership in
-$F^f$ changes exactly at transverse crossings of $\partial F^f$, and by (G) the ray meets no vertex of
-the polygon --- a vertex of $\partial F^f$ on $L_{fg}$ would make four planes concurrent --- and meets
-no edge non-transversally except the edge $E(f,g)$ itself, which lies on $L_{fg}$ and on the far side
-of $V$. Hence the membership bit at $V+\varepsilon d$ is the parity of the number of edges of
-$\partial F^f$ that $R$ crosses.
+Follow $R$ from $V$ to infinity. Both endpoints of $E(f,g)$ lie outside the open ray $R$.
+Any other vertex $P_{fab}$ of $\partial F^f$ on $L_{fg}$ would lie on the four distinct
+planes $h_f,h_g,h_a,h_b$, contrary to (G). The edges $E(f,z_1)$ and $E(f,z_0)$ meet
+$L_{fg}$ only at the respective endpoints $V$ and $P_{fgz_0}$, and $E(f,g)$ itself misses $R$.
 
-Which edges are those? Edge $E(f,g)$ is behind $V$. Edge $E(f,z_1)$ has $V$ as an endpoint and its
-supporting line meets $L_{fg}$ only at $V$, which is not on the open ray. Edge $E(f,z_0)$ has the
-other endpoint $P_{fgz_0}$ of $E(f,g)$ as an endpoint, and its supporting line meets $L_{fg}$ exactly
-there, again not on $R$. For every other $v$, the edge $E(f,v)$ lies on $L_{fv}$, which is not parallel to $L_{fg}$ --- that
-would make $h_f,h_g,h_v$ share a direction and $\bra{0,f,g,v}$ vanish, against (G) --- and therefore
-meets $L_{fg}$ in exactly the point $P_{fgv}$, and that point belongs to $R$ exactly when $B_v=1$ and to the relative interior
-of $E(f,v)$ exactly when $C_v=1$ (Lemma~\ref{lem:onb}). At such a point the two supporting lines
-are distinct, so the intersection is transverse; by (G) it lies in the interior of a single
-boundary edge, not at a polygon vertex. Thus $R$ crosses $E(f,v)$ if and only if
-$C_v\wedge B_v=1$, and the parity of the crossings is $\bigoplus_v C_v\wedge B_v$.
+For $v\notin\{f,g,z_0,z_1\}$ the supporting line $L_{fv}$ meets $L_{fg}$ transversely
+at $P_{fgv}$ by (G). This point lies on $R$ if and only if $B_v=1$, and in the relative
+interior of $E(f,v)$ if and only if $C_v=1$ (Lemma~\ref{lem:onb}). Thus $R$ crosses
+$E(f,v)$ if and only if $C_v\wedge B_v=1$. Since $F^f$ is bounded and membership
+changes at each transverse crossing, the membership bit at $V+\varepsilon d$ for
+sufficiently small $\varepsilon>0$ is $\bigoplus_v(C_v\wedge B_v)$.
 \end{proof}
 
 \begin{remark}
 Lemma~\ref{lem:parity} is what removes the last free bit from the encoding. By Lemma~\ref{lem:sf} the
 reflexness of a corner is a bracket expression \emph{up to} the unknown $s_f$; Lemma~\ref{lem:parity}
 computes one particular corner's reflexness from brackets alone, which determines $s_f$ and hence all
-eleven corners of that face. Without it, a formula could satisfy every other layer by flipping a
-face's orientation bit, and the encoded condition would be weaker.
+eleven corners of that face. Without the parity equation, the corner definitions alone
+would leave $s_f$ undetermined for fixed bracket signs.
 \end{remark}
 
 \section{The chirotope layers \texorpdfstring{$S$, $H$ and $A$}{S, H and A}}\label{sec:chirotope}
@@ -1041,6 +1042,11 @@ $\binom{13}{4}=715$ brackets, together with the auxiliary variables introduced b
   and for each triple the two transitivity clauses.
 \end{description}
 
+The variable $o^{ij}_{kl}$ is introduced for $i<j$ and $k<l$ only. With the indices in another
+order the symbol denotes a literal of that variable: reversing either pair complements it, and
+reversing both leaves it unchanged, as the right-hand side of its definition requires. Likewise
+$d^b_{xy}$ is introduced for $x<y$, and $d^b_{yx}$ denotes its complement.
+
 Layer $A$ needs the separate treatment because for a pair $\{0,b\}$ the element $0$ is already one of
 the two defining labels and cannot serve as the cut point; a different cut point $r_b$ is chosen.
 Geometrically, $\bra{0,b,x,y}=-\dett(n_b,n_x,n_y)$ by Lemma~\ref{lem:cofactor}, so the contraction at
@@ -1123,7 +1129,9 @@ turn variable and the one helper variable that splitting its four-term exclusive
 \[
    \refl(f;g,z_1)\;=\;\bigoplus_{v\notin\{f,g,z_0,z_1\}} \big(C_v\wedge B_v\big),
 \]
-where $g$ is the first face of $\link(f)$ and $\{z_0,z_1\}=\Ends(f,g)$.
+where $g$ starts the chosen traversal of $\link(f)$ and $\{z_0,z_1\}=\Ends(f,g)$.
+In release 1.0.0 each traversal starts at the smallest label in the link and proceeds
+to the smaller of its two neighbours.
 Either element of $\Ends(f,g)$ may play the role of $z_1$ --- Lemma~\ref{lem:parity} holds for
 both, with $B_v$ read relative to the chosen one --- while the corner bit on the left, being attached
 to the corner at $P_{f,g,z_1}$, is written with its pair normalized to link-cycle order as in
@@ -1157,8 +1165,7 @@ one face polygon at a time.
 
 \section{The gauge}\label{sec:gauge}
 
-The bracket bits of a realization are not unique: two operations change them without changing the
-polyhedron.
+Two operations on realizations preserve the underlying map and act on the bracket signs.
 
 \begin{lemma}[The reorientation group]\label{lem:gaugegroup}
 Let $G=\FF^{\,n+1}$ with coordinates $(\gamma,\epsilon_1,\dots,\epsilon_n)$ act on sign vectors by
@@ -1171,7 +1178,7 @@ i\ge1}\epsilon_i$ span the dual of $G$.
 \end{lemma}
 
 \begin{proof}
-Replacing $q_i$ by $-q_i$ changes no plane, hence no realization, and flips exactly the brackets
+Replacing $q_i$ by $-q_i$ leaves its plane unchanged and flips exactly the brackets
 containing $i$: this is $\epsilon_i$. For $\gamma$, let $\tau(x)=Ax+b$ be an orientation-reversing
 affine map of $\RR^3$ and $M=\left(\begin{smallmatrix}A&b\\0&1\end{smallmatrix}\right)$, so that a covector $q$
 is carried to $qM^{-1}$. The image of a realization is a realization of the same map, since $\tau$ is
@@ -1207,10 +1214,12 @@ clauses.
 The gauge is a symmetry quotient, not a geometric restriction: it removes $2^{n+1}$-fold redundancy
 from the search space. In the implementation the basis is chosen greedily among the brackets that
 contain a designated \emph{gauge face} $\varphi$, completed by one bracket that does not contain it.
-The completion is necessary, not cosmetic: the functionals of the $\binom{n}{3}$ brackets through a
-fixed element $\varphi$ all annihilate $(\gamma,\epsilon)=(1,\epsilon_\varphi{=}1,0,\dots,0)$, so they
-span only an $n$-dimensional space and can never form a basis. Twelve of the thirteen pinned brackets
-may contain $\varphi$; the thirteenth must not. Which basis is chosen affects the shape of the search
+The functionals of the brackets through $\varphi$ have rank $n$. Indeed, put $\epsilon_0=0$.
+For a vector in their common kernel, compare two such brackets whose other triples differ in
+one label. This gives $\epsilon_i=\epsilon_0$ for every $i\ne\varphi$, by exchanging $i$ and
+$0$ while fixing two other labels. The only remaining condition is $\gamma=\epsilon_\varphi$,
+so the kernel has dimension one. Thus at most twelve of the thirteen pinned brackets
+can contain $\varphi$. Which basis is chosen affects the shape of the search
 but not the theorem. The gauge is recorded as part of the
 formula's identity, because a formula with a different gauge is a different formula.
 \end{remark}
@@ -1613,11 +1622,20 @@ whose leaves were each refuted by an LRAT proof checked by \texttt{cake\_lpr}
 listed in Section~\ref{sub:restson}.
 
 \begin{proof}[Proof of \thmA{}]
-By the remark following Hypothesis~\ref{hyp:H}, a surface as in \thmA{} is a neighbourly
+A surface as in \thmA{} is a neighbourly
 polyhedron with twelve faces
-satisfying (H1)--(H3): its faces are simple disks (H2) with distinct supporting planes (H3), hence
-maximal planar pieces of the surface, and any two of them intersect in a single common edge
-(H1). By \propB{} the hypothesis of Corollary~\ref{cor:conditional} holds, and
+satisfying (H1)--(H3). Its twelve polygons are simple disks (H2) with distinct supporting planes
+(H3), and any two of them intersect in a single common edge, that is, in a side of both
+(H1). The cell structure that Definition~\ref{def:polyhedron} requires is automatic. The surface
+is closed, so every side of a polygon is its intersection with another polygon, and with only
+one, since three polygons through a common segment do not form a surface. A point in the relative
+interior of a side therefore lies in no third polygon: it would lie on a second side of the same
+polygon, and distinct sides of a simple polygon meet only at a common endpoint. Hence the
+vertices are the endpoints of the sides and the edges are the sides, and closed disks and closed
+segments form a regular cell decomposition. By the remark following Hypothesis~\ref{hyp:H}, the
+polygons, having distinct supporting planes, are then maximal planar pieces of the surface, as
+Definition~\ref{def:polyhedron} requires of faces.
+By \propB{} the hypothesis of Corollary~\ref{cor:conditional} holds, and
 Corollary~\ref{cor:conditional} gives the claim. Its proof follows such a polyhedron through
 Theorem~\ref{thm:59}, Lemma~\ref{lem:bridge}, Theorem~\ref{thm:genpos},
 Corollary~\ref{cor:gauge} and Theorem~\ref{thm:necessity} to a satisfying assignment of some $\Phi_T$.
@@ -1633,7 +1651,8 @@ The computation was a single campaign, created with release 1.0.0 of the
 accompanying software. The campaign fixes the $59$ formulas by the SHA-256 hashes of their DIMACS
 texts, which are the hashes pinned in the release and reproduced by its encoder; it admits only
 acceptances by one checker binary, named by its hash; and it fixes the policy described next. The
-solver was CaDiCaL \cite{BiereEtAl2024}, version 3.0.1 of its release, run with the options
+solver was CaDiCaL \cite{BiereEtAl2024},
+\href{https://github.com/arminbiere/cadical/releases/tag/rel-3.0.1}{release 3.0.1}, run with the options
 \texttt{-q -{}-lrat}; the checker was \texttt{cake\_lpr} \cite{TanHeuleMyreen2023}. The workers
 ran the release image of the software: each journal records, at its start and at every
 resumption, the hashes of the package, solver and checker of that image, though not the digest
@@ -1886,11 +1905,11 @@ I      &   & 324 & 1\,056 & 1\,344 & 2\,724\\
 The pattern behind the table: a three-term exclusive-or definition contributes eight clauses of width
 four, a two-term one contributes four clauses of width three, a conjunction contributes one clause of
 width three and two of width two, transitivity contributes clauses of width three, and the boundary
-clauses of $B$ and the vertex clauses of $I$ have width two. Exclusive-ors of more than three terms,
-which occur only in the orientation equation and in the four-term exclusive-or that defines each
-corner bit, are split into three-term ones with fresh variables; any assignment of the inputs extends uniquely to the fresh variables, so
-splitting changes neither the models nor the necessity argument. For the first map of the shipped list
-the DIMACS text has $5\,257$ variables and $52\,177$ clauses.
+clauses of $B$ and the vertex clauses of $I$ have width two. While a parity equation contains
+more than four literals, we replace its first three literals by a fresh variable equal to their
+exclusive-or. We encode the remaining equation directly. The original literals determine
+all helper variables uniquely. For the first map of the shipped list the DIMACS text has
+$5\,257$ variables and $52\,177$ clauses.
 
 \subsection{The computation formula by formula}\label{sub:performula}
 Map $k$ is the $k$-th map of the list shipped with the software, and its formula is identified
@@ -1905,7 +1924,7 @@ formulas of maps $12$ and $26$ needed no split below the root: each of their $4\
 was refuted at the first attempt.
 
 {\footnotesize
-\renewcommand{\arraystretch}{0.92}
+\renewcommand{\arraystretch}{0.88}
 \begin{longtable}{@{}rlrrrrrr@{}}
 \caption{The computation formula by formula.}\\
 \toprule
@@ -1994,13 +2013,15 @@ and archived as \cite{Software}. The first version of this article, of 17 Octobe
 released with version 1.0.0rc1 of the software, and release 1.0.0 contains it unchanged. The
 computation of Section~\ref{sec:status} was run with release 1.0.0, under the tag
 \texttt{v1.0.0}; the source archive of that release holds the code, the data and the tests
-referred to here, and its release image is the one listed below. This revision changes the
-article only: it adds \thmA{} and \propB{} and reports the computation. It keeps the numbers of
-the sections and of the numbered statements of the first version; only the subsections of
-Section~\ref{sec:status} and Appendix~\ref{sub:performula} are new or renumbered, Section~\ref{sec:status}
-is retitled and Table~1 is new. Release 1.0.1 of the software contains this revision; its code
-is that of release 1.0.0 apart from version numbers. A strict recomputation of the leaves of
-the computation must use the release image of 1.0.0, as in Section~\ref{sub:audit}.
+referred to here, and its release image is the one listed below. The revision of 1 December 2026,
+included in release 1.0.1, added \thmA{} and \propB{} and reported the computation.
+It retained the section and statement numbers of the first version. Only the subsections of
+Section~\ref{sec:status} and Appendix~\ref{sub:performula} were added or renumbered.
+Section~\ref{sec:status} received a new title and Table~1 was added.
+The present revision, dated 14 December 2026 and prepared for release 1.0.2, clarifies
+the definitions, proofs and references. The code of release 1.0.1 is that of release 1.0.0
+apart from version numbers. Strict recomputation requires the release image of 1.0.0
+(Section~\ref{sub:audit}).
 
 \subsection*{Identifiers and how to check the computation}
 The data of the computation are published as \cite{DataCampaign}, with a description of each
@@ -2018,6 +2039,14 @@ release image & \texttt{547a5556f7578fda63e210d61a4370b585fdf94eecb3565baf9a4c84
 \bottomrule
 \end{tabular}
 \end{center}
+The certificate file hash includes the final newline. The reports of the independent certifier
+and of the audit of the $500$ leaves name the certificate in their field
+\texttt{certificate\_sha256} by the hash of the same JSON document without that newline,
+\begin{center}
+\footnotesize\texttt{37aa4fdef62bfe8d593f05a8752ef2f393c5630a26983cddb3baac6d3d3a7d3c};
+\end{center}
+the report of each of the $59$ audits of one formula names in that field the certificate of
+its own package of one journal.
 The checker binary is built in the release image from the repository
 \url{https://github.com/tanyongkiam/cake_lpr} at commit \texttt{a36874a8b750}, by assembling its
 verified machine code \texttt{cake\_lpr.S} with its C input layer \texttt{basis\_ffi.c}; the
@@ -2030,8 +2059,8 @@ on Linux x86-64 with Docker, except the independent certifier, which needs only 
 and the procedure may be stopped after any step.
 \begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
 \item Verify the files of the dataset against its list of SHA-256 hashes.
-\item Load the release image of release 1.0.0 \cite{Software}, compare its hash with the one
-  above, and run its self-check.
+\item Compare the SHA-256 of the release 1.0.0 image file \cite{Software} with the hash
+  above, then load the image and run its self-check.
 \item Recertify: build the evidence package of the $59$ journals with the release image, which runs
   the certifier and must reproduce the verdict and the certificate hash above (hours, at least
   $16$ gigabytes of memory); and run the independent certifier, one Python file of the source
@@ -2051,7 +2080,7 @@ refers to the statements of this paper by their \LaTeX{}
 labels --- \texttt{lem:parity} for Lemma~\ref{lem:parity}, for instance --- which do not change when
 the numbering does. The correspondence itself, statement by statement, with the code that implements
 each one and the tests that check it, is the file \texttt{docs/THEORY\_MAP.md} of the repository. It
-is generated from this paper's source and from a register of claims kept with the code, and a test
+is generated from the article source in the repository and a register of claims kept with the code. A test
 fails when it is out of date or names a statement, a function or a test that does not exist; so it
 is kept there rather than copied here, where it could only go stale.
 
@@ -2082,7 +2111,8 @@ E.~Arseneva, L.~Kleist, B.~Klemz, M.~Löffler, A.~Schulz, B.~Vogtenhuber and A.~
 \emph{Adjacency graphs of polyhedral surfaces},
 Discrete Comput. Geom. \textbf{71} (2024), no.~4, 1429--1455.
 \href{https://doi.org/10.1007/s00454-023-00537-6}{doi:10.1007/s00454-023-00537-6};
-preliminary version in \emph{Proc. 37th Int. Symp. on Computational Geometry (SoCG 2021)},
+\href{https://arxiv.org/abs/2103.09803}{arXiv:2103.09803}.
+Preliminary version in \emph{Proc. 37th Int. Symp. on Computational Geometry (SoCG 2021)},
 LIPIcs \textbf{189}, 11:1--11:17.
 
 \bibitem{BattlemanReevesHeule2025}
@@ -2147,7 +2177,7 @@ Author's online edition: \url{https://pi.math.cornell.edu/~hatcher/AT/ATpage.htm
 \bibitem{Heule2018}
 M.~J.~H.~Heule,
 \emph{Schur number five},
-Proc. AAAI Conf. Artif. Intell. \textbf{32} (2018), no.~1 (AAAI-18).
+Proc. AAAI Conf. Artif. Intell. \textbf{32} (2018), no.~1 (AAAI-18), 6598--6606.
 \href{https://doi.org/10.1609/aaai.v32i1.12209}{doi:10.1609/aaai.v32i1.12209};
 \href{https://arxiv.org/abs/1711.08076}{arXiv:1711.08076}.
 
@@ -2162,7 +2192,7 @@ Springer, 2016, 228--245.
 \bibitem{JungermanRingel1980}
 M.~Jungerman and G.~Ringel,
 \emph{Minimal triangulations on orientable surfaces},
-Acta Math. \textbf{145} (1980), no.~1, 121--154.
+Acta Math. \textbf{145} (1980), 121--154.
 \href{https://doi.org/10.1007/BF02414187}{doi:10.1007/BF02414187}.
 
 \bibitem{Lazarus2020}
@@ -2192,8 +2222,8 @@ DRAT certificates)}, version 1.1.1, Zenodo, 2026.
 \href{https://doi.org/10.5281/zenodo.24318380}{doi:10.5281/zenodo.24318380};
 all versions: \href{https://doi.org/10.5281/zenodo.23003257}{doi:10.5281/zenodo.23003257};
 first version, of 28 September 2026: \href{https://doi.org/10.5281/zenodo.23003258}{doi:10.5281/zenodo.23003258}.
-Technical report: \url{https://github.com/Hashirama1337s/szilassi-12}, file \texttt{TECHNICAL.md}
-at commit \texttt{4b7c2d5}.
+Technical report:
+\href{https://github.com/Hashirama1337s/szilassi-12/blob/4b7c2d53fc513801e1041e12937c6d1f3491fcaf/TECHNICAL.md}{\texttt{TECHNICAL.md} at commit \texttt{4b7c2d5}}.
 
 \bibitem{DataCampaign}
 A.~Pirozhkov,
@@ -2249,7 +2279,10 @@ European J. Combin. \textbf{30} (2009), 1965--1979.
 \href{https://arxiv.org/abs/math/0610022}{arXiv:math/0610022}.
 
 \bibitem{Szilassi1986}
-L.~Szilassi, \emph{Regular toroids}, Structural Topology \textbf{13} (1986), 69--80.
+L.~Szilassi,
+\emph{Regular toroids},
+Structural Topology \textbf{13} (1986), 69--80.
+\url{https://hdl.handle.net/2099/1038}.
 
 \bibitem{TanHeuleMyreen2023}
 Y.~K.~Tan, M.~J.~H.~Heule and M.~O.~Myreen,

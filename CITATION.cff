@@ -6,8 +6,8 @@ authors:
   - family-names: Pirozhkov
     given-names: Andrei
     orcid: "https://orcid.org/0009-0008-6901-7843"
-version: 1.0.1
-date-released: 2026-12-02
+version: 1.0.2
+date-released: 2026-12-14
 doi: 10.5281/zenodo.23434449
 license: MIT
 repository-code: "https://github.com/pirozhkov-andrei/polyhedraproof"
@@ -28,7 +28,7 @@ keywords:
   - LRAT
   - formal verification
 # doi: the concept DOI of the software on Zenodo, which resolves to its latest version
-# (docs/RELEASE.md, "Publishing"); the article's arXiv identifier goes below once it has one.
+# (docs/RELEASE.md, "Publishing"); a DOI or other identifier of the article goes below once it has one.
 references:
   - type: article
     title: "Twelve pairwise adjacent faces: a chirotope reduction and a computer-assisted proof of non-existence"
@@ -36,7 +36,7 @@ references:
       - family-names: Pirozhkov
         given-names: Andrei
         orcid: "https://orcid.org/0009-0008-6901-7843"
-    notes: "The accompanying article, paper/faces12-en.tex (CC BY 4.0), revision of 1 December 2026, which states and proves Theorem A."
+    notes: "The accompanying article, paper/faces12-en.tex (CC BY 4.0), which states and proves Theorem A. The release tagged v1.0.1 contains its revision of 1 December 2026; the revision of 14 December 2026 was prepared for release v1.0.2."
   - type: data
     title: "Polyhedraproof campaign 1.0.0: the computation of the 59 formulas (journals, certificate, audit)"
     authors:

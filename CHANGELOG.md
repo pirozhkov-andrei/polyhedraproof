@@ -7,6 +7,65 @@ How versions are numbered and when a campaign may change its release:
 
 ## Unreleased
 
+## 1.0.2 - 2026-12-14
+
+The article is revised, and three defects of 1.0.1 are fixed: a race in the installed two-worker
+run of `docker/release/validate.sh`, the requirement that the wrapper's worker run as UID 1000,
+and the `image` job of the CI running out of memory on the GitHub runner. The code of the
+packages and the Dockerfile of the release image are those of `v1.0.0`, which ran the
+computation, apart from version numbers and a comment of the Dockerfile; the wrapper mounts its
+volumes with `volume-nocopy`. To check the computation, use the image of `v1.0.0`, as before
+([AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas)).
+
+### Changed
+
+- **The article, revision of 14 December 2026** (`paper/`), prepared for release `v1.0.2`.
+  Appendix B identifies the revision of 1 December 2026 in `v1.0.1` as the one that added
+  Theorem A and Proposition B. Table 1 now fits on one page. Definition 2.1 defines vertices
+  and edges, and the proof of Theorem A shows that a surface as in the theorem has the cell
+  structure the definition requires. (H1) is what makes two adjacent faces meet in exactly one
+  edge. Lemma 3.5 assumes at least four faces. The proof of Lemma 5.10 treats both endpoints
+  of the edge. The article describes the sign conventions, link traversal and parity encoding
+  used by the encoder of `v1.0.0`. It also explains how the reports identify the certificate
+  by its hash. The abstract, the related work and the bibliography are revised. Theorem A,
+  Proposition B, the data in Table 1 and the numbers and labels of the statements are
+  unchanged; it changes no code.
+- [SOURCES](docs/SOURCES.md): what was checked for the bibliographic details that the revision
+  changes.
+- Version 1.0.2 in every declaration (`scripts/bump_version.py`, the contract corpus
+  regenerated). The wrapper's default image is now `faces12-campaign:1.0.2`. A journal of a
+  campaign run with an earlier release continues under 1.0.2 only with `--accept-code-change`
+  ([RUNNING](docs/RUNNING.md#what-may-change-after-a-campaign-is-created)).
+
+### Fixed
+
+- **A race in the installed two-worker run** of `docker/release/validate.sh`
+  (`tests/endtoend/cluster/cluster_installed.py`). Both halves of its only large formula,
+  pigeonhole 11->10, went to the first machine, and the second machine's shard was small:
+  when the handoff gave it a small node, its worker could end before the run crashed it, and
+  `docker kill` failed (`container ... is not running`), as in the first validation of
+  1.0.1. The campaign now has a second large formula (the same one with its clauses in
+  reverse order), and `cubeproof shard --weights` gives each machine the large half of one of
+  them; the handoff gives away one node instead of three, so that the first machine keeps its
+  share. Each worker still has tens of seconds of work when it is crashed or stopped. A worker
+  that ended before its crash is reported as such.
+- **A worker started by the wrapper works under any UID**, not only UID 1000 (a known problem
+  of 1.0.0 and 1.0.1). `pipeline/faces12-worker.sh` mounts the results and work volumes with
+  `volume-nocopy` in every command, so that Docker no longer copies the owner of the image's
+  mount points (`1000:1000`) onto a volume while it is empty, which undid `init-volumes`. The
+  image is unchanged: the wrapper also runs the images of 1.0.0 and 1.0.1 under any UID. A
+  test of the release image runs a worker of UID 4242 to the end, with `status` and
+  `backup`, and a fast test refuses any mount of a named volume without `volume-nocopy`
+  ([RUNNING](docs/RUNNING.md#the-workers-user)).
+- **The `image` job of the CI ran out of memory** on the GitHub runner ("memory budget 0" in
+  the nested run of the source release and in the crash tests of two workers). The suites kill
+  their fake tools with SIGSEGV and SIGABRT hundreds of times, and the runner's
+  `kernel.core_pattern` handed every crash to `systemd-coredump` and `apport`, whose processes
+  piled up until the machine had no memory left. Both jobs of the workflow now set the core
+  pattern `|/bin/false` before the tests, and `docker/test/run.sh` runs the test image with
+  `--ulimit core=0`, as does the test run of `docker/test/validate.sh`; RELEASE and AUDITING
+  say how to do the same on a host of your own. The tests and the packages are unchanged.
+
 ## 1.0.1 - 2026-12-02
 
 The computation of the 59 formulas has been carried out with release `v1.0.0`. Together with the
@@ -45,7 +104,7 @@ an image of 1.0.1 reproves the leaves refuted by unit propagation instead of mat
   (`docs/images/neighbourly-faces.png`), drawn from the coordinates the tests use for the
   tetrahedron and the Szilassi polyhedron.
 - The known problem of the worker's user (below, under 1.0.0) in
-  [RUNNING](docs/RUNNING.md#the-workers-user-uid-1000), with a check and the way around it, and
+  [RUNNING](docs/RUNNING.md#the-workers-user), with a check and the way around it, and
   notes in QUICKSTART and AUDITING. Both IDs the release image can have after `docker load`, in
   STATUS and AUDITING.
 - In [AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas): an audit checks its leaves
@@ -83,7 +142,7 @@ an image of 1.0.1 reproves the leaves refuted by unit propagation instead of mat
 
 - A worker started by the wrapper still works only as UID 1000, as in 1.0.0 (below), and so does
   the two-worker run of `docker/release/validate.sh`
-  ([RUNNING](docs/RUNNING.md#the-workers-user-uid-1000)).
+  ([RUNNING](docs/RUNNING.md#the-workers-user)).
 
 ## 1.0.0 - 2026-10-19
 
@@ -131,7 +190,7 @@ is claimed ([STATUS](STATUS.md)).
   `Permission denied: /work/results` (exit 3). `backup`, `restore`, `status` of a stopped worker
   with an empty volume and the two-worker run of `docker/release/validate.sh` fail the same way.
   Way around it: run the wrapper and `validate.sh` as a user with UID 1000
-  ([RUNNING](docs/RUNNING.md#the-workers-user-uid-1000)). The fix, for a later release: the
+  ([RUNNING](docs/RUNNING.md#the-workers-user)). The fix, for a later release: the
   wrapper mounts the volumes with `volume-nocopy`. Commands that mount only a host directory,
   such as those that check the campaign of the 59 formulas in
   [AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas), are not affected.

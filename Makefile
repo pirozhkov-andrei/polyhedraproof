@@ -16,12 +16,15 @@
 #   make maps        recompute the census of the maps with twelve faces (paper: thm:59)
 #   make image       build the release image
 #   make paper       rebuild the article twice and check the PDF
+#   make lean-verify build the Lean proof of Theorem A from Proposition B and check its axioms and
+#                    the hash link of its formulas (lean/README.md; needs elan; about 15 minutes
+#                    on 16 cores after the downloads)
 #   make bundle      the deterministic source archive, under dist/
 #   make format      apply the formatter and the automatic lint fixes
 #   make clean       remove tool caches, __pycache__ directories and LaTeX build files
 #
 .PHONY: install-dev lint test-architecture test-release-view test-fast test-installed test-all \
-	format docs maps image paper bundle clean
+	format docs maps image paper lean-verify bundle clean
 
 PYTHON  ?= python3
 PYTEST  ?= $(PYTHON) -m pytest
@@ -36,7 +39,7 @@ SHARED_TESTS  := tests/architecture tests/fakes tests/image $(wildcard tests/con
 FAST_SHARED_TESTS := $(filter-out tests/architecture,$(SHARED_TESTS))
 LINT_CODE     := $(PACKAGES) tests/architecture tests/release tests/contracts tests/fakes tests/image \
                  tests/endtoend \
-                 docker/test docker/release tools conftest.py
+                 docker/test docker/release tools conftest.py lean/scripts
 STRICT_CODE   := $(PACKAGE_SRC) $(PACKAGE_TESTS) tests/architecture tests/release tests/contracts \
                  tests/fakes tests/image tests/endtoend docker/test/pinned_tools.py docker/release/release_artifacts.py docker/release/release_entrypoint.py tools/checks tools/spec_vectors tools/neighbourly_fixtures conftest.py
 CONSTRAINTS   := constraints/dev.txt
@@ -98,6 +101,9 @@ image:
 
 paper:
 	$(PYTHON) scripts/build_paper.py
+
+lean-verify:
+	PYTHON=$(PYTHON) bash lean/scripts/verify.sh
 
 bundle:
 	$(PYTHON) -m faces12_campaign release bundle --root . \

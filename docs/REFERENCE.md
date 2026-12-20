@@ -66,6 +66,7 @@ that both certifiers are tested against is in `tests/contracts`.
 | `make maps` | recompute the census of the maps with twelve faces (paper: thm:59) |
 | `make image` | build the release image |
 | `make paper` | rebuild the article twice and check the PDF |
+| `make lean-verify` | build the Lean proof of Theorem A from Proposition B, check its axioms, the case-list certificate and the hash link of its formulas ([lean/README.md](../lean/README.md); needs elan, about 15 minutes on 16 cores after the downloads) |
 | `make bundle` | the deterministic source archive, under dist/ |
 | `make format` | apply the formatter and the automatic lint fixes |
 | `make clean` | remove tool caches, `__pycache__` directories and LaTeX build files |

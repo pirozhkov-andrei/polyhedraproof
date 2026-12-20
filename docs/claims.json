@@ -134,7 +134,7 @@
           "covers": "the automorphism orders of the 59 maps are distributed as Ellingham and Stephens state (39, 9, 1, 7, 2, 1 classes of orders 1, 2, 3, 4, 6, 12)"
         }
       ],
-      "limits": "With Altshuler, Bokowski and Schuchert (1996) only the count agrees: their list was not recovered. The comparison class by class is with the list of the Manifold Page, identified by the SHA-256 of a file that is not in the repository (docs/SOURCES.md). The article invokes the published classification for completeness and gives an exhaustive-search argument for its recomputation. Counts and the orbit identity alone are consistency checks, not completeness proofs."
+      "limits": "With Altshuler, Bokowski and Schuchert (1996) only the count agrees: their list was not recovered. The comparison class by class is with the list of the Manifold Page, identified by the SHA-256 of a file that is not in the repository (docs/SOURCES.md). The article invokes the published classification for completeness and gives an exhaustive-search argument for its recomputation. Counts and the orbit identity alone are consistency checks, not completeness proofs. The completeness of the case list, that every orientable neighbourly map on twelve faces is a relabelling of one of the 59 maps, is also proved in Lean by a kernel-checked certificate of a search, without the published classification; that the 59 maps are pairwise non-isomorphic is not proved in Lean (faces12:lean)."
     },
     {
       "id": "thm:genpos",
@@ -479,7 +479,7 @@
           "covers": "an unconditional statement needs every reviewed obligation with its verified artifacts"
         }
       ],
-      "limits": "The corollary is conditional as stated. Its hypothesis is faces12:campaign, which the computation of the 59 formulas established (Proposition B of the article, paper: sub:result). Together they prove Theorem A of the article. Corollary cor:treecover states the same for refuted cube trees (paper: cor:treecover). The claim gate prints the unconditional conclusion only with a review file that attests every obligation (docs/COMPUTE.md), and none has been written for the campaign."
+      "limits": "The corollary is conditional as stated. Its hypothesis is faces12:campaign, which the computation of the 59 formulas established (Proposition B of the article, paper: sub:result). Together they prove Theorem A of the article. Corollary cor:treecover states the same for refuted cube trees (paper: cor:treecover). Lean's kernel checks the corollary, from Sections 2 to 9 of the article, for the formulas of a Lean port of the encoder whose outputs have the pinned SHA-256 hashes (faces12:lean). The claim gate prints the unconditional conclusion only with a review file that attests every obligation (docs/COMPUTE.md), and none has been written for the campaign."
     },
     {
       "id": "prop:cases",
@@ -1059,6 +1059,12 @@
       "limits": "Established by the campaign 0f8b35ed… of release v1.0.0 (paper: sub:campaign, sub:certificate). Both certifiers wrote the same certificate, file SHA-256 1e82e2ff…3fa84, with the verdict PROVED for all 59 formulas, 1,385,631 leaves and no open cube, model or anomaly (STATUS.md). Each leaf counts through the journal record of its check by the pinned cake_lpr. That record is an attestation of the machine that made the check (paper: rem:attestation). The proofs, 110 TB, were deleted after the check. What the result rests on is listed in the article (paper: sub:restson). The pilot computation of maps 1 and 2 was a separate rehearsal campaign and is not used."
     },
     {
+      "id": "faces12:lean",
+      "established": "Formal proof in Lean with Proposition B as a hypothesis. Run `lean/scripts/verify.sh` (`make lean-verify`) separately from the test suites and CI.",
+      "statement": "Lean's kernel checks `K12.theoremA_article : PropB → ¬ Nonempty PolyhedralSurface12`. Here `PropB` says that all 59 formulas produced by the Lean encoder are unsatisfiable. The proof covers the reduction and completeness of the case list (paper: cor:conditional, thm:59) and uses only propext, Classical.choice and Quot.sound. A separate check confirms that the SHA-256 hashes and variable and clause counts match `data/fixtures/formula_hashes.json`.",
+      "limits": "The computation (faces12:campaign) establishes Proposition B. The campaign's cube trees and leaf refutations are outside Lean. The hash comparison in `lean/scripts/check_hashes.sh` runs the encoder compiled by the Lean compiler, outside the kernel. A reviewer compares `lean/K12/Defs/Polyhedron.lean` and its dependencies with Theorem A and checks the definitions of CNF satisfiability and DIMACS output. The proof applies directly to the Lean encoder and its map data. `lean/README.md` lists the definitions and explains where the formal proof differs from the article."
+    },
+    {
       "id": "faces12:leaf-verification",
       "open": true,
       "statement": "Every selected leaf of the certificates of the 59 formulas has been verified independently of the journals, by checking a retained proof again or by recomputing the leaf.",
@@ -1162,7 +1168,7 @@
       "id": "faces12:citations",
       "open": true,
       "statement": "Every citation of the article has been checked against the printed source.",
-      "limits": "All bibliography entries have source records in docs/SOURCES.md. Direct checks include the 2025 Bokowski–Kevin H. search, the published Arseneva definitions, Szilassi 1986, the CakeML correctness statement and Scheucher, and, for the works added in the revision of 1 December 2026, the technical report of Moki & Julio at a fixed commit and the arXiv versions of the two eight-face preprints and of the Pythagorean-triples and Schur-number-five papers. Metadata-only or edition-comparison limits remain for the general books, Jungerman–Ringel, the CaDiCaL 2.0 entry, Bokowski–Guedes de Oliveira 2000 and some final journal versions. This is not an audit of every cited proof. The genus-6 minimum-vertex bound is now derived in the article."
+      "limits": "All bibliography entries have source records in docs/SOURCES.md. Direct checks include the 2025 Bokowski–Kevin H. search, the published Arseneva definitions, Szilassi 1986, the CakeML correctness statement and Scheucher, and, for the works added in the revision of 1 December 2026, the technical report of Moki & Julio at a fixed commit and the arXiv versions of the two eight-face preprints and of the Pythagorean-triples and Schur-number-five papers. Metadata-only or edition-comparison limits remain for the general books, Jungerman–Ringel, the CaDiCaL 2.0 entry, the Lean 4 and Mathlib papers, Bokowski–Guedes de Oliveira 2000 and some final journal versions. This is not an audit of every cited proof. The genus-6 minimum-vertex bound is now derived in the article."
     }
   ]
 }

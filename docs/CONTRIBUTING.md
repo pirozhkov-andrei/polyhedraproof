@@ -50,6 +50,7 @@ Each target has one stable meaning.
 | `make test-fast` | every fast test of the three packages and of the shared suites other than `tests/architecture` (run by `make test-architecture`) and `tests/release` (run by `make test-installed`); no `slow` or `image` test. It runs in two passes: in parallel workers, then the `serial` tests alone |
 | `make test-installed` | `tests/release` with the slow tier: wheels and sdists built and installed in clean environments outside the checkout |
 | `make test-all` | every supported test including the `slow` and `image` tiers; it refuses to start outside the Linux test image |
+| `make lean-verify` | the Lean proof of Theorem A from Proposition B: its build, its axioms, the case-list certificate and the hashes of its formulas. It needs elan and a C compiler ([requirements](../lean/README.md#how-to-build-and-check)); no other target and no CI job runs it. It can succeed with a warning that a comparison was skipped, so read its output |
 
 The public repository runs `.github/workflows/checks.yml` on GitHub's runners: on every push
 to `main` or of a release tag, every pull request and every start by hand, `make lint`,

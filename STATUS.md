@@ -36,15 +36,27 @@ parts.
   cube tree with the empty root, and every leaf of the tree was refuted by an LRAT proof checked
   by cake_lpr (Theorem 9.9 and Corollary 9.11, paper: thm:coverage, cor:treecover).
 
-The article in this repository is the revision of 14 December 2026, a preprint. It states Theorem A
-and Proposition B and reports the computation (Section 11 and Appendices A.4 and B, paper:
-sec:status, sub:performula, app:software). The sections and numbered statements of the first
-version keep their numbers and labels. Only the subsections of section 11 and appendix A.4 with its
-Table 1 are new or renumbered. Release `v1.0.0` contains the first version of the article, of 17
-October 2026, which describes the computation as not yet carried out. Release `v1.0.1` contains the
-revision of 1 December 2026, which added Theorem A and Proposition B. The present revision,
-prepared for release `v1.0.2`, clarifies definitions, proofs and references; Theorem A, Proposition
-B, the table of the computation and the numbering are those of 1 December.
+**The reduction is also proved in Lean.** Lean's kernel checks Theorem A in the article's terms,
+`K12.theoremA_article`, from one hypothesis, `PropB`: that the 59 formulas emitted by a Lean port of
+the encoder are unsatisfiable ([`lean/`](lean/README.md)). The proof covers what Theorem A needs of
+Sections 2 to 9, including the completeness of the case list. Some steps are proved differently
+from the article or in a narrower form
+([`lean/README.md`](lean/README.md#deviations-from-the-article)). It uses only Lean's three
+standard axioms. A script checks that the emitted formulas have the pinned SHA-256 hashes, so
+`PropB` is Proposition B for the formulas the computation refuted. Lean does not check that
+computation. Appendix C of the article (paper: app:lean) describes the formalization.
+
+**The article** is a preprint. It states Theorem A and Proposition B and reports the computation
+(Section 11 and Appendices A.4 and B, paper: sec:status, sub:performula, app:software). Its
+sections and numbered statements have had the same numbers and labels in every version, except the
+subsections of section 11 and appendix A.4, which are new or renumbered since `v1.0.1`.
+
+| Release | Version of the article | What it contains |
+|---|---|---|
+| `v1.0.0` | 17 October 2026 | the reduction; the computation is described as not yet carried out |
+| `v1.0.1` | 1 December 2026 | Theorem A, Proposition B and the report of the computation |
+| `v1.0.2` | 14 December 2026 | clearer definitions, proofs and references. This version is [arXiv:2612.22739v1](https://arxiv.org/abs/2612.22739v1) |
+| `v1.1.0` | 20 December 2026 | Appendix C on the Lean proof, and a new abstract; Section 11.6 gives the evidence for the written and for the formal proof separately |
 
 ## The computation
 
@@ -121,16 +133,22 @@ else, or a complete recomputation, would not depend on the author's choices
 
 ## What the result rests on
 
-The article sets this out in one table (Section 11.6, paper: sub:restson). In short:
+The article sets this out in one table (Section 11.6, paper: sub:restson). The reduction is justified
+in two ways, by the written proof and by the proof in Lean, and items (i) to (iii) give the evidence
+for each. Both use the computation, items (iv) to (vi). In short:
 
 | Item | What must hold | How it is checked | Outside the checks |
 |---|---|---|---|
-| (i) reduction | The proofs of the article's sections 2 to 9, with the cited facts of topology and oriented matroids | Written proofs | Not formalized in a proof assistant |
-| (ii) case list | The 59 maps (Theorem 3.8, paper: thm:59), a published classification that is itself computational | An exhaustive recomputation, and explicit bijections with the published list, checked by a test | The classification and the enumeration program |
-| (iii) formulas | The encoder emits the formulas the article defines, and the campaign used their pinned hashes | Exact controls, the reference written from the article (`tests/reference`) and positive controls on the realizations with four and seven faces. The certifiers recompute the hash of every leaf CNF | The encoder is tested, not formally verified |
+| (i) reduction | A polyhedron as in Theorem A induces and realizes an orientable neighbourly map, and a realization of a listed map gives a satisfying assignment of its formula | The written proofs of sections 2 to 9, with cited facts of topology and oriented matroids. In Lean, a proof for the 59 maps and gauge face 1, with the facts of topology from the Lean libraries Mathlib and Tau Ceti | The written proof is not machine-checked. For Lean: that the definitions state Theorem A, the kernel and the three standard axioms |
+| (ii) case list | Every orientable neighbourly map on twelve faces is isomorphic to one of the 59 listed maps (the completeness in Theorem 3.8, paper: thm:59) | A published classification, itself computational; an exhaustive recomputation; explicit bijections with the published list, checked by a test. In Lean, a search certificate checked by the kernel | For the written proof, the classification and the enumeration program. For Lean, the kernel |
+| (iii) formulas | The encoder emits the formulas the article defines, and the campaign used their pinned hashes | Exact controls, the reference written from the article (`tests/reference`) and positive controls on the realizations with four and seven faces. The certifiers recompute the hash of every leaf CNF. For the proof in Lean, only that the formulas of its own encoder have the pinned hashes | The Python encoder is tested, not formally verified. For Lean: the definitions of satisfiability and of the DIMACS output, and the hash check, a script that runs code compiled by the Lean compiler |
 | (iv) checker | An LRAT refutation that cake_lpr accepts proves its CNF unsatisfiable | The verification theorem of cake_lpr. The binary is built from its verified assembly at a pinned commit | Its execution assumptions, its C input layer, the assembler, the linker and the operating system |
 | (v) coverage | The certifiers evaluate closure and select the trees correctly | Two separately written certifiers, sharing no code, agree byte for byte | Neither is formally verified |
 | (vi) attestations | Every admitted record reports a check that took place on the CNF it names and ran correctly | The certificate fixes the journal heads, which guards against later changes but not against false records. The author recomputed 3,450 leaves | The other leaves, checked once on the campaign's machines, among them a laptop |
+
+The Lean proof does not use the published classification, and it does not prove that the 59 maps
+are pairwise non-isomorphic, which Theorem A does not need. Lean does not check the computation,
+items (iv) to (vi). See Appendix C (paper: app:lean) and the [Lean README](lean/README.md).
 
 All of this also assumes that no two of the objects involved collide under SHA-256. The solver
 does not need to be trusted. A complete recomputation of the leaves would replace the reliance on
@@ -147,8 +165,11 @@ to (v) as they are. [TRUST](docs/TRUST.md) explains each kind of evidence.
   although it does not compare its proofs with them
   ([AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas)). The claim
   `faces12:leaf-verification` in [CLAIMS](docs/CLAIMS.md) is open.
-- **Formal verification beyond the checker.** The reduction is not formalized in a proof
-  assistant, and neither the encoder nor the two certifiers are formally verified.
+- **Formal verification of the computation.** The [Lean proof](lean/README.md) establishes
+  the reduction, including completeness of the case list and necessity of the formulas.
+  Proposition B is its only hypothesis. The campaign's cube trees and leaf refutations are
+  checked outside Lean. The LRAT checker is formally verified. The two coverage certifiers
+  are not.
 - **The software's claim review.** `faces12-campaign claim` prints the article's conclusion
   unconditionally only from a recomputed certificate and a review file. In that file a named
   person attests the enumeration, the encoding and the reduction with artifacts
@@ -183,13 +204,13 @@ statement, because polyhedral realizability is not preserved by combinatorial du
 | `cubeproof` | bundles, campaigns, workers, the three proof modes, splitters, shards and handoff, exports, status, journals, certification, audit, verification of retained proofs, the command line and the API |
 | `tools/certify_min.py` | the independent certifier: one file that imports only the standard library |
 | `faces12-campaign` | the 59 formulas as bundles, the default campaign, pilot roots, the description of models, the claim gate and the release tools |
+| `lean/` | the Lean formalization of Theorem A from Proposition B: the reduction, the case list, a port of the encoder that emits the same 59 formulas, and the script that checks all of it (`make lean-verify`). In the source archive, not part of any Python distribution |
 | `docker/release/`, `pipeline/` | the release image (`linux/amd64`, pinned CaDiCaL and cake_lpr) and the host wrapper that runs one worker in it |
 
-Release `v1.0.2` has the code of the packages and the Dockerfile of the image of release
-`v1.0.0`, which ran the computation, apart from version numbers and a comment of the Dockerfile.
-Its wrapper mounts the volumes with `volume-nocopy`, so that a worker runs under any UID; the
-article, the documents, tests, the test scripts and the CI workflow have changed as well
-([CHANGELOG](CHANGELOG.md)). To check the computation, use the image of `v1.0.0`
+Release `v1.1.0` adds the Lean formalization. The code of the packages and the Dockerfile of the
+release image are still those of `v1.0.0`, which ran the computation, apart from version numbers
+and a comment in the Dockerfile. The [CHANGELOG](CHANGELOG.md) lists what else has changed since
+then. To check the computation, use the image of `v1.0.0`
 ([AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas)). The data of the computation are
 not in the repository. They are the dataset above.
 
@@ -208,12 +229,13 @@ nothing more: tests support the implementation, they do not prove the reduction.
 | Installed | `make test-installed` | the same, and network access or a pip cache | wheels and source distributions installed in clean environments outside the checkout |
 | Release view | `make test-release-view` | the same | the files named by `RELEASE_FILES.txt`, alone, pass their own fast suites |
 | Test image | `make test-all` in the test image (`docker/test/run.sh`) | Docker, `linux/amd64` | everything above and the tests that run the pinned CaDiCaL and cake_lpr |
+| Lean | `make lean-verify` (`lean/scripts/verify.sh`) | elan, network access for the caches of Mathlib and Tau Ceti, about 12 GB of disk; it takes about 15 minutes on 16 cores after the downloads | the Lean proof of Theorem A from Proposition B with its axioms, the regeneration of the case-list certificate, and that the 59 formulas of the Lean encoder have the pinned hashes |
 | Release image | `bash docker/release/validate.sh DIR` | Docker, `linux/amd64`, network at build time (in `v1.0.0` and `v1.0.1`, a user with UID 1000: [RUNNING](docs/RUNNING.md#the-workers-user)) | two builds of the release image without cache, the comparison of their recorded hashes, the image's `selfcheck`, the tests of the image and of the wrapper, and a run of two workers in containers of the image with crashes, a handoff, certification and a strict audit |
 
 In the public repository the workflow `.github/workflows/checks.yml` repeats the static
 checks, the architecture tier and the fast tier under Python 3.10 and 3.12 on every push to
 `main`, every release tag, every pull request and every start by hand, and the test-image tier
-on release tags and when started by hand.
+on release tags and when started by hand. It does not run the Lean tier.
 
 Two commands check the mathematical data without any test framework:
 `faces12-campaign selftest` (identities on map 1, the 59 maps, the formula of map 1) and
@@ -305,6 +327,8 @@ audit and logs are published with the commands that check them:
   variables and its choices among sound alternatives. It shows, for each of the 59 maps, that
   the formula is the one the article defines. It is a second implementation by the
   same project, not a formal proof, and it does not show that the article's lemmas are true.
+  The Lean formalization proves what Theorem A needs of them, for a port of the encoder whose
+  formulas have the same hashes ([`lean/README.md`](lean/README.md#deviations-from-the-article)).
 - The encoding is exercised geometrically only on smaller maps (the tetrahedron and a
   Szilassi polyhedron). By Theorem A, no realization with twelve faces satisfying (H1)–(H3)
   exists.

@@ -29,6 +29,12 @@ separable from the rest of the distribution. The independent certifier
 `tools/certify_min.py` imports nothing of the project. The layout of the repository is
 SPECIFICATION §2.2.
 
+The source archive includes a separate [Lean formalization](../lean/README.md) of Theorem A
+from Proposition B. It uses its own port of the encoder and is distributed outside the Python
+packages. `lean/scripts/check_hashes.sh` compares the SHA-256 hashes of all 59 formulas with
+the release's pinned hashes. For map 1 it also compares the bytes with `neighbourly`'s output
+when the Python encoder is available.
+
 ## Layers of `cubeproof`
 
 A module imports only from its own subsystem or from a lower layer (SPECIFICATION §2.3; the

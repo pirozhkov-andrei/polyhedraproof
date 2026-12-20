@@ -1,1 +1,8 @@
 * -text
+# Files written by the Lean generators (lean/scripts/gen_cases.py, gen_maps59.py): shown
+# collapsed in GitHub's diffs. They are not trusted: what is proved about them is checked by
+# Lean's kernel, and the generators compare them with a fresh run (--check).
+lean/K12/Compute/Cases/Shard*.lean linguist-generated
+lean/K12/Compute/Cases/All.lean linguist-generated
+lean/K12/Compute/Cases/Top.lean linguist-generated
+lean/K12/Encode/Data59.lean linguist-generated

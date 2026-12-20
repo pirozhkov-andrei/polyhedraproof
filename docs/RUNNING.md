@@ -53,7 +53,7 @@ root. No host Python package installation is needed for the Docker commands belo
 
 ```sh
 make image
-IMAGE=$(docker image inspect --format '{{.Id}}' faces12-campaign:1.0.2)
+IMAGE=$(docker image inspect --format '{{.Id}}' faces12-campaign:1.1.0)
 IO="$HOME/faces12-full"
 mkdir -p "$IO"
 printf '%s\n' "$IMAGE" > "$IO/image-id.txt"
@@ -210,7 +210,7 @@ One container is one worker. The host wrapper `pipeline/faces12-worker.sh` hides
 details. It controls Docker only: process execution, journals and audits run in Linux inside
 the container. The image is `faces12-campaign:VERSION` (built by `docker/release/Dockerfile`,
 validated by `docker/release/validate.sh`; [RELEASE](RELEASE.md)); name the one you built with
-`--image` or `POLYHEDRAPROOF_IMAGE` (default `faces12-campaign:1.0.2`).
+`--image` or `POLYHEDRAPROOF_IMAGE` (default `faces12-campaign:1.1.0`).
 
 ```sh
 W="bash pipeline/faces12-worker.sh"
@@ -329,7 +329,7 @@ need Docker, the release image you built and validated, and a checkout of this r
 wrapper; `IO` is an absolute host path.
 
 ```sh
-IMAGE=faces12-campaign:1.0.2                  # the tag of the validated image
+IMAGE=faces12-campaign:1.1.0                  # the tag of the validated image
 IO=/data/faces12/io                           # inputs, shards and the exported journal
 mkdir -p "$IO"                                # or Docker creates it, owned by root
 export POLYHEDRAPROOF_IMAGE="$IMAGE"          # the wrapper's default image

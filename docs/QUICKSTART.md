@@ -72,12 +72,12 @@ tools) and start the small example campaign (a pigeonhole formula; it is not a c
 article). The worker runs as your UID and GID ([RUNNING](RUNNING.md#the-workers-user)):
 
 ```sh
-make image       # builds faces12-campaign:1.0.2 from docker/release/Dockerfile
-docker run --rm --init --network none faces12-campaign:1.0.2 selfcheck
+make image       # builds faces12-campaign:1.1.0 from docker/release/Dockerfile
+docker run --rm --init --network none faces12-campaign:1.1.0 selfcheck
 mkdir -p "$HOME/faces12 runs/worker 1"
-bash pipeline/faces12-worker.sh example --image faces12-campaign:1.0.2 --io "$HOME/faces12 runs/worker 1"
-bash pipeline/faces12-worker.sh launch --worker w1 --image faces12-campaign:1.0.2 --io "$HOME/faces12 runs/worker 1" -- --jobs 2
-bash pipeline/faces12-worker.sh status --worker w1 --image faces12-campaign:1.0.2
+bash pipeline/faces12-worker.sh example --image faces12-campaign:1.1.0 --io "$HOME/faces12 runs/worker 1"
+bash pipeline/faces12-worker.sh launch --worker w1 --image faces12-campaign:1.1.0 --io "$HOME/faces12 runs/worker 1" -- --jobs 2
+bash pipeline/faces12-worker.sh status --worker w1 --image faces12-campaign:1.1.0
 ```
 
 `selfcheck` verifies the installation and one tiny proof checked by the pinned checker. The
@@ -95,7 +95,7 @@ the audit's results and work directories:
 IO="$HOME/faces12 runs/worker 1"
 docker wait faces12-w1               # prints 0 for a successfully completed example
 JOURNAL=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["file"])' "$IO/export/export.json")
-run() { docker run --rm --init --network none --user "$(id -u):$(id -g)" -v "$IO:/io" faces12-campaign:1.0.2 "$@"; }
+run() { docker run --rm --init --network none --user "$(id -u):$(id -g)" -v "$IO:/io" faces12-campaign:1.1.0 "$@"; }
 run cubeproof certify --campaign /io/campaign.json --journals "/io/export/$JOURNAL" -o /io/certificate.json
 run cubeproof evidence package --campaign /io/campaign.json --journals "/io/export/$JOURNAL" -o /io/evidence
 run cubeproof audit --evidence /io/evidence/evidence.json --sample 3 --results /io/audit/results --work /io/audit/work --worker auditor-1
@@ -115,6 +115,8 @@ the example's container and volumes yourself when you have finished
 
 - [AUDITING](AUDITING.md#the-campaign-of-the-59-formulas): check the computation of the 59
   formulas, or recompute some of its leaves with a seed of your own.
+- [The Lean proof](../lean/README.md#how-to-build-and-check): build the formal proof of the
+  reduction and check it (`make lean-verify`).
 - [COMPUTE](COMPUTE.md): how to help.
 - [RUNNING](RUNNING.md): create a campaign, run workers, move work, recover and back up.
 - [AUDITING](AUDITING.md) and [TRUST](TRUST.md): what a certificate and an audit establish.

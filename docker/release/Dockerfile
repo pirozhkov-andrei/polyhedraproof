@@ -1,7 +1,7 @@
 # The installed release image (specification §14).
 #
-#   docker build --platform linux/amd64 -f docker/release/Dockerfile -t faces12-campaign:1.0.2 .
-#   docker run --rm --init --network none faces12-campaign:1.0.2 selfcheck
+#   docker build --platform linux/amd64 -f docker/release/Dockerfile -t faces12-campaign:1.1.0 .
+#   docker run --rm --init --network none faces12-campaign:1.1.0 selfcheck
 #
 # The image installs built artifacts, never the checkout: the `artifacts` stage builds an
 # sdist of each package, the wheel from that sdist and the deterministic source archive of

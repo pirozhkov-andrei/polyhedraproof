@@ -62,33 +62,30 @@
 \author{Andrei Pirozhkov}
 \thanks{Email: \href{mailto:pirozhkov.andrey.u@gmail.com}{\texttt{pirozhkov.andrey.u@gmail.com}}.
   ORCID: \href{https://orcid.org/0009-0008-6901-7843}{0009-0008-6901-7843}.}
-\date{14 December 2026}
+\date{20 December 2026}
 
 \subjclass[2020]{Primary 52B70; Secondary 52C40, 05C10, 68V15}
 \keywords{neighbourly polyhedra, oriented matroids, chirotopes, polyhedral realizability, SAT, verified proof checking}
 
 \begin{abstract}
-We give a computer-assisted proof that no closed embedded polyhedral
-surface in $\RR^3$ consists of twelve simple planar polygonal disks whose
-supporting planes are pairwise distinct and whose pairwise intersections
-are single common edges. Such a surface would have genus $6$ and realize
-one of $59$ combinatorial maps.
+We prove that no closed embedded surface in $\RR^3$ consists of twelve simple planar
+polygonal disks in pairwise distinct planes such that any two disks meet in exactly one common
+edge. Such a surface would have genus $6$ and realize one of $59$ combinatorial maps.
 
-We show that any realization can be perturbed into general position.
-The signs of the $4\times4$ determinants formed from the twelve face
-covectors and the covector of the plane at infinity then define a uniform
-rank-$4$ chirotope. We use these signs to encode necessary conditions
-on face boundaries, crossing parities and vertex geometry, obtaining
-one Boolean formula per map.
+After perturbation to general position, covectors for the twelve face planes and the
+plane at infinity define a uniform rank-$4$ chirotope. Its signs encode necessary
+conditions on face boundaries and vertex geometry, yielding one Boolean formula per map.
 
-We refuted all $59$ formulas by splitting them into $1\,385\,631$ leaf
-cases. For each leaf, the computation recorded the acceptance of an LRAT
-refutation by the formally verified checker \texttt{cake\_lpr}. Two separately
-written programs confirmed full coverage from the journals. The proof
-traces were discarded after checking. The author recomputed $3\,450$
-distinct leaves and obtained matching proof hashes in every case. We
-publish the software, journals and coverage certificate to allow recomputation
-and state the assumptions on which the conclusion rests.
+A Lean~4 proof shows that the list of maps is complete and that every realization
+yields a satisfying assignment for the corresponding formula. A separate computation
+established that all $59$ formulas are unsatisfiable; the Lean proof takes this as an explicit
+hypothesis. A comparison of SHA-256 hashes confirms that the formulas in the Lean proof are the
+ones the computation refuted.
+
+The logs record that the formally verified checker \texttt{cake\_lpr} accepted an LRAT
+refutation for each of $1\,385\,631$ cases. Two separately written programs verified that
+the cases were exhaustive. The proof traces were discarded after checking. The published
+software, logs and coverage certificate allow independent recomputation of the refutations.
 \end{abstract}
 
 \maketitle
@@ -194,7 +191,7 @@ independently of that work.
 \subsection{Contribution}
 This paper reduces the Question to a finite Boolean computation, carries the computation out,
 and so answers the Question negatively. The geometric arguments are proved below; the
-topological and oriented-matroid facts used in them are identified by references. The work has three parts.
+topological and oriented-matroid facts used in them are identified by references. The work has four parts.
 
 \begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
 \item \textbf{A geometric reduction.} Every neighbourly polyhedron with twelve faces realizes one
@@ -227,6 +224,10 @@ topological and oriented-matroid facts used in them are identified by references
    software, the journals and the certificate are published so that anyone can regenerate and
    check any or all of the refutations (Section~\ref{sec:status}). With
    Corollary~\ref{cor:conditional} this proves \thmA{}.
+\item \textbf{A formal proof of the reduction.} In Lean~4 we prove that a polyhedron as in
+   \thmA{} would give a satisfying assignment of one of the $59$ formulas. This includes a proof
+   that the case list is complete. Appendix~\ref{app:lean} describes the formal statements and their
+   connection to the computation.
 \end{enumerate}
 
 \subsection{What is not claimed}\label{sub:notclaimed}
@@ -236,8 +237,9 @@ than one edge, or additional contacts between faces --- changes the object under
 those variants are not settled by these $59$ formulas (Section~\ref{sub:scope}). \thmA{} is
 computer-assisted: the LRAT proofs of the leaves were checked during the computation and then
 deleted, so a journal record of a refuted leaf is the attestation of the machine that wrote it
-(Remark~\ref{rem:attestation}). Section~\ref{sub:restson} states exactly what \propB{} rests on
-and how each part is checked.
+(Remark~\ref{rem:attestation}). The formal proof of Appendix~\ref{app:lean} takes \propB{} as a
+hypothesis and does not check the computation. Section~\ref{sub:restson} states exactly what
+\propB{} rests on and how each part is checked.
 
 \subsection{Organization}
 Section~\ref{sec:polyhedra} fixes the hypotheses and proves the local facts: trivalence, the Euler
@@ -251,8 +253,9 @@ describes the verification protocol.
 Section~\ref{sec:status} states \propB{}, derives \thmA{} from it, reports the computation
 that establishes it, and states exactly what it rests on and what remains to be done.
 Appendix~\ref{app:numbers} contains
-the numerical data, including the computation formula by formula, and
-Appendix~\ref{app:software} describes the accompanying software and the published data.
+the numerical data, including the computation formula by formula,
+Appendix~\ref{app:software} describes the accompanying software and the published data, and
+Appendix~\ref{app:lean} describes the formalization in Lean.
 
 \subsection*{Acknowledgement of tooling}
 The accompanying implementation is written in Python with no runtime dependencies beyond the standard
@@ -1764,12 +1767,19 @@ Lemmas~\ref{lem:onb} and~\ref{lem:turn} evaluate the encoder's own literals; the
 the identities independently of it. As a positive control, the realizations with four and seven
 faces satisfy every clause of the formulas that the same encoder builds for their maps, under
 relabellings, changes of gauge face and perturbations into general position. None of these
-checks replaces a proof given here.
+checks replaces a proof given here. Independently of these checks, Lean's kernel checks a
+proof of the reduction, including the completeness of the case list and, for the $59$ maps,
+Theorem~\ref{thm:necessity} for the formulas of a Lean port of the encoder. That these formulas
+have the pinned hashes is checked by running compiled code (Appendix~\ref{app:lean}).
 
 \subsection{Verification and trust boundary}\label{sub:restson}
 \thmA{} rests on items (i) and (ii) below, through Corollary~\ref{cor:conditional}, and on
 \propB{}; \propB{} rests on items (iii)--(vi). For each item the table states what must hold, how
-it is checked, and what lies outside those checks.
+it is checked, and what lies outside those checks. The reduction is justified in two ways, by the
+written proof and by the proof in Lean; for items (i)--(iii) the table gives the evidence for
+each. Both use the computation under items (iv)--(vi) and the hash assumption stated below the
+table. The proof in Lean takes the unsatisfiability of its $59$ formulas as an explicit
+hypothesis.
 
 \begingroup\def\theHtable{trust}% its own PDF anchor, not table.1
 \footnotesize
@@ -1784,17 +1794,24 @@ item & what must hold & how it is checked & outside the checks\\
 item & what must hold & how it is checked & outside the checks\\
 \midrule
 \endhead
-(i) reduction & the proofs of Sections~\ref{sec:polyhedra}--\ref{sec:formula}, with the cited
-facts from topology and oriented matroids & written proofs in this paper & not formalized in a proof
-assistant\\
-(ii) case list & Theorem~\ref{thm:59}: the classification of
-\cite{AltshulerBokowskiSchuchert1996}, itself computational & our exhaustive recomputation; a
-program check of explicit bijections with \cite{LutzManifoldPage} & the classification and our
-enumeration program\\
+(i) reduction & a polyhedron as in \thmA{} induces and realizes an orientable neighbourly map, and a
+realization of a listed map $T$ gives a satisfying assignment of $\Phi_T$ & the written proofs of
+Sections~\ref{sec:polyhedra}--\ref{sec:formula}, with cited facts from topology and oriented
+matroids; in Lean, a proof for the $59$ maps and gauge face~$1$, with the facts of topology from
+the Lean libraries Mathlib and Tau Ceti (Appendix~\ref{app:lean}) & the written proof is not
+machine-checked; for Lean, that the definitions state \thmA{}, the kernel and the three standard axioms\\
+(ii) case list & every orientable neighbourly map on twelve faces is isomorphic to one of the $59$
+listed maps (the completeness in Theorem~\ref{thm:59}) & the classification of
+\cite{AltshulerBokowskiSchuchert1996}, itself computational; our exhaustive recomputation; a
+program check of explicit bijections with \cite{LutzManifoldPage}; in Lean, a search certificate
+checked by the kernel & for the written proof, the classification and our enumeration program; for
+Lean, the kernel\\
 (iii) formulas & the encoder emits $\Phi_T$ of Definition~\ref{def:formula}; the campaign used
 the pinned hashes & exact controls, the reference written from this article, positive controls
-(Sections~\ref{sec:protocol}, \ref{sub:checks}); certifiers recompute every leaf CNF hash & the
-encoder is tested, not formally verified\\
+(Sections~\ref{sec:protocol}, \ref{sub:checks}); certifiers recompute every leaf CNF hash; for the
+proof in Lean, only that the formulas of its own encoder have the pinned hashes & the Python encoder is
+tested, not formally verified; for Lean, the definitions of satisfiability and of the DIMACS output,
+and the hash check, a script that runs code compiled by the Lean compiler\\
 (iv) checker & an accepted LRAT refutation proves its CNF unsatisfiable & verification theorem of
 \texttt{cake\_lpr} \cite{TanHeuleMyreen2023}; the binary is built from the verified assembly
 \texttt{cake\_lpr.S} at a pinned commit (Appendix~\ref{app:software}) & its execution
@@ -1821,8 +1838,8 @@ would replace reliance on the original executions in item (vi) by newly checked 
 subject to the assumptions of the new checking environment; it would leave items (i)--(v) as they are.
 
 The following has not been done. Only the author's sample of leaves has been recomputed, not all
-of them. The reduction has not been formalized in a proof assistant, and neither the encoder nor
-the certifiers are formally verified. Recomputing any or all of the leaves needs only the
+of them. The certifiers are not formally verified, and the cube trees and the leaf refutations
+are not checked in Lean, where \propB{} is a hypothesis. Recomputing any or all of the leaves needs only the
 published software and data (Appendix~\ref{app:software}).
 
 \subsection{Scope}\label{sub:scope}
@@ -2013,13 +2030,17 @@ and archived as \cite{Software}. The first version of this article, of 17 Octobe
 released with version 1.0.0rc1 of the software, and release 1.0.0 contains it unchanged. The
 computation of Section~\ref{sec:status} was run with release 1.0.0, under the tag
 \texttt{v1.0.0}; the source archive of that release holds the code, the data and the tests
-referred to here, and its release image is the one listed below. The revision of 1 December 2026,
-included in release 1.0.1, added \thmA{} and \propB{} and reported the computation.
-It retained the section and statement numbers of the first version. Only the subsections of
-Section~\ref{sec:status} and Appendix~\ref{sub:performula} were added or renumbered.
-Section~\ref{sec:status} received a new title and Table~1 was added.
-The present revision, dated 14 December 2026 and prepared for release 1.0.2, clarifies
-the definitions, proofs and references. The code of release 1.0.1 is that of release 1.0.0
+of the computation referred to here, and its release image is the one listed below. The proof in
+Lean (Appendix~\ref{app:lean}) is in the directory \texttt{lean/} of release 1.1.0.
+
+The version of 1 December 2026, in release 1.0.1, added \thmA{}, \propB{} and the report of the
+computation. The version of 14 December 2026, in release 1.0.2, clarified the definitions, proofs
+and references. The present version, of 20 December 2026, is in release 1.1.0 and adds the proof in
+Lean (Appendix~\ref{app:lean}). Section and statement numbers are the same in all versions, except
+for the subsections of Section~\ref{sec:status} and Appendix~\ref{sub:performula}, which changed
+on 1 December.
+
+The Python packages of releases 1.0.1, 1.0.2 and 1.1.0 have the code of release 1.0.0
 apart from version numbers. Strict recomputation requires the release image of 1.0.0
 (Section~\ref{sub:audit}).
 
@@ -2078,11 +2099,234 @@ library at run time,
 and runs CaDiCaL and \texttt{cake\_lpr} as external programs. Its code
 refers to the statements of this paper by their \LaTeX{}
 labels --- \texttt{lem:parity} for Lemma~\ref{lem:parity}, for instance --- which do not change when
-the numbering does. The correspondence itself, statement by statement, with the code that implements
-each one and the tests that check it, is the file \texttt{docs/THEORY\_MAP.md} of the repository. It
-is generated from the article source in the repository and a register of claims kept with the code. A test
-fails when it is out of date or names a statement, a function or a test that does not exist; so it
-is kept there rather than copied here, where it could only go stale.
+the numbering does. The table in \texttt{docs/THEORY\_MAP.md} lists the numbered statements
+and, where available, the corresponding code and tests. It is generated from the article source
+and the register of claims kept with the code. A test checks that the table is up to date
+and that the statements, functions and tests it names exist.
+
+\section{Formal verification in Lean}\label{app:lean}
+
+In Lean~4 \cite{deMouraUllrich2021} we prove \thmA{} from \propB{}, an explicit hypothesis.
+The proof is in \texttt{lean/} (Appendix~\ref{app:software}). It uses the Lean libraries Mathlib \cite{Mathlib2020}
+and Tau Ceti \cite{TauCeti}, in particular the Jordan curve theorem for simple polygons
+and invariance of domain. We use Lean \texttt{v4.37.0-rc2} and Tau Ceti
+\texttt{main-2026-12-14} (commit \texttt{2255146}), which pins Mathlib.
+The proof comprises about $18\,000$ lines of Lean plus generated files.
+The file \texttt{lean/BLUEPRINT.md} maps article labels to Lean names and files.
+
+\subsection*{The statements}
+Names below are in the namespace \texttt{K12}, except for those beginning with
+\texttt{Polygon.} in the root namespace.
+\begin{quote}
+\begin{minipage}{\linewidth}\footnotesize\ttfamily\frenchspacing\raggedright
+def PropB : Prop :=\\
+\quad $\forall$ k : Fin 59, $\neg$ (Encode.formula (Encode.maps59 k) 1).Satisfiable\\[3pt]
+theorem theoremA\_article (hB : PropB) : $\neg$ Nonempty PolyhedralSurface12\\
+theorem theoremA (hB : PropB) : $\neg$ Nonempty Surface12
+\end{minipage}
+\end{quote}
+Here \texttt{Encode.formula} is the Lean encoder, and for \texttt{k :\ Fin 59},
+\texttt{Encode.maps59 k} is map number $k+1$ of the release. The argument~$1$ selects gauge
+face~$1$ in the numbering of the encoder, where the face with index $i$ in \texttt{Fin 12} has the
+label $i+1$ and the label $0$ denotes the plane at infinity. \texttt{Satisfiable} means that some assignment of truth values to the variables
+satisfies every clause. A term of \texttt{PolyhedralSurface12} consists of twelve closed
+polygonal disks in $\RR^3$, each the region bounded in a plane by a simple closed polygon of that
+plane, with an arbitrary list of vertices, such that the supporting planes are pairwise distinct,
+every point of the union of the disks has a neighbourhood in the union homeomorphic to $\RR^2$,
+and the intersection of any two disks is a non-degenerate segment lying on the boundaries of
+both. Every polyhedron as in \thmA{} has these properties. The intersection condition follows
+from (H1) whether a common edge means a full side of both polygons or an edge in the sense of
+Definition~\ref{def:polyhedron}. The formal statement does not assume that the faces are
+maximal or that the surface has a cell decomposition into vertices, edges and faces. Compactness is
+not assumed either; it follows. Thus
+\texttt{theoremA\_article} gives \thmA{} from \texttt{PropB}.
+
+As in the proof of \thmA{}, the incidences of the sides are then derived. Invariance of domain
+shows that every boundary point of a disk lies in a second disk and that no third disk passes
+through the relative interior of a common segment. Once vertices with straight angles are removed,
+each common segment is a full side of both polygons, and every side is shared. The result is a
+term of \texttt{Surface12}, an intermediate form from which the formal proof goes on as in
+Sections~\ref{sec:maps}--\ref{sec:formula}: simple polygons without straight angles, with distinct
+planes, any two of whose regions meet in exactly one common side, every side of each being a side
+of another. As a sanity check of the general definition, Lean constructs a term of
+\texttt{PolyhedralSurface 4} from the tetrahedron.
+
+\subsection*{What the proof rests on}
+Both theorems depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}: the proof contains no \texttt{sorry}, and the finite computations inside it
+are evaluated by the kernel (\texttt{decide +kernel}), without \texttt{native\_decide}. What must
+be trusted is Lean's kernel, these three axioms, and the meaning of the definitions in the
+statement of \texttt{theoremA\_article}, which a reader compares with this paper, together with the
+definitions of CNF satisfiability and of the DIMACS output. The file
+\texttt{lean/K12/Statement.lean} imports all of them; they use definitions of Mathlib and Tau
+Ceti. Reviews of the statement are welcome. The encoder and the data of the $59$
+maps need not be compared with this paper: the case list is proved for these maps, and the hash
+check identifies their formulas with those the computation refuted.
+
+The completeness of the case list, which is what \thmA{} uses, is proved, not cited: every
+orientable neighbourly map on twelve faces is a relabelling of one of the $59$ maps. That the $59$
+maps are pairwise non-isomorphic is not proved in Lean. Completeness is
+proved by a search that fixes the oriented link of one label, as in the recomputation after
+Theorem~\ref{thm:59}. The search considers only labellings whose choice of a face, a starting point
+in its link and an orientation has the least value of a numerical key among all such choices; every
+orientable map has a labelling of this kind. The
+search is recorded in a certificate of $346\,589$ nodes. The kernel evaluates a checker, whose
+soundness is proved, on this certificate, and each completed map of the search is matched with one
+of the $59$ maps by an explicit relabelling. The certificate and the Lean file of the $59$ maps are
+written by programs that need not be trusted: the kernel checks what is proved about them.
+
+The connection with the computation is a hash check. The Lean encoder is a port of the encoder
+of release 1.0.0, with the same numbering of the variables and the same order of clauses and
+literals. A program compiled from the Lean definitions prints the $59$ formulas of
+\texttt{PropB}. For each of them a script checks that the output is canonical DIMACS and has the
+numbers of variables and clauses and the SHA-256 hash pinned by release 1.0.0
+(Appendix~\ref{sub:performula}). For the first map it also compares the bytes with the output of
+the Python encoder in the repository. The necessity theorem is proved about the same definition
+that the program prints, so \texttt{PropB} is \propB{} for the formulas the campaign refuted.
+This identification runs compiled code: it rests on the Lean compiler and on SHA-256, not on the
+kernel. The cube trees and the leaf refutations are not imported into Lean. Theorem~\ref{thm:coverage}
+is proved there, and with it the step used in Corollary~\ref{cor:treecover}: a refuted cube tree
+with the empty root makes a formula of \texttt{PropB} unsatisfiable. The application to the
+campaign rests on items (iv)--(vi) of Section~\ref{sub:restson}. The same division of labour, a
+Lean proof that an encoding is sound and a check of the unsatisfiability of its output by
+\texttt{cake\_lpr} outside Lean, was used for the empty hexagon number
+\cite{SubercaseauxEtAl2024}. In that work, the unsatisfiability is asserted as an axiom in Lean.
+Here it is an explicit hypothesis of both final theorems.
+
+The script \texttt{lean/scripts/verify.sh} fetches the prebuilt libraries, builds the
+formalization, checks the axioms of the final theorems against a recorded list and runs the
+hash check. If a C compiler is available, it also regenerates the case-list certificate and
+compares it byte for byte with the stored files. The build checks the proofs of the project
+against the compiled libraries without rechecking the libraries' own proofs.
+On a machine with $16$ cores, once the libraries were fetched,
+\texttt{verify.sh -{}-batch 3} took about $15$ minutes, of which the build took about $14$, and no
+single process needed more than about five gigabytes of memory.
+
+The result has also been checked outside this build with \texttt{lake comparator -{}-paranoid}, a
+tool of the Lean toolchain. In a sandbox it built the formalization, and the parts of Mathlib and
+Tau Ceti that it uses, from source. It compared the two theorems with the file
+\texttt{lean/Challenge.lean}, which states them from the definitions alone, confirmed that they use
+only the three axioms, and had their proofs, with everything they depend on, checked by Lean's
+kernel and by the five other checkers shipped with the toolchain; all six accepted them. The file
+\texttt{lean/README.md} records the run and how to repeat it.
+
+\subsection*{Deviations from the proofs of this paper}
+The formalization follows the line of proof given here; the table below lists the main
+differences. The following is not formalized, because the formal route does not need it.
+\begin{itemize}
+\item On maps: the direction of Lemma~\ref{lem:oriented} from oriented triples to maps, the count
+  of framed maps in Lemma~\ref{lem:framing}, and the pairwise non-isomorphism of the $59$ maps in
+  Theorem~\ref{thm:59}.
+\item On geometry and signs: the Euler count of Proposition~\ref{prop:euler}; the first statement
+  of Lemma~\ref{lem:bridge}, that a realization gives a polyhedron; Lemmas~\ref{lem:plstability}
+  and~\ref{lem:step1} with the triangulation in the proof of Theorem~\ref{thm:genpos}; the
+  equivalence in Theorem~\ref{thm:chirotope} between $S\wedge H\wedge A$ and the axioms of a
+  uniform chirotope, of which Lean proves only the conditions needed for signs that arise from
+  covectors in general position; the spanning claim of Lemma~\ref{lem:gaugegroup}; and the basis
+  and the uniqueness in Corollary~\ref{cor:gauge}.
+\item On the computation: Proposition~\ref{prop:cases}, which for $d\ge1$ is the case of a single
+  split in Theorem~\ref{thm:coverage}; the statement in Lemma~\ref{lem:closure} that the splits of
+  the tree come from $\mathcal{S}$; and the verification protocol of Section~\ref{sec:protocol}.
+\end{itemize}
+
+\Needspace{6\baselineskip}
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.58\textwidth}@{}}
+\caption{Where the Lean proof deviates from this paper.}\\
+\toprule
+this paper & Lean\\
+\midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{\textsc{Table \thetable} (continued)}\\
+\toprule
+this paper & Lean\\
+\midrule
+\endhead
+\thmA{}, under Definition~\ref{def:polyhedron} and (H1)--(H3) & fewer
+hypotheses, as above; the incidences of the sides are derived from the surface property by
+invariance of domain\\
+Theorem~\ref{thm:59}: the published classification and our recomputation & completeness only, by a
+search certificate that the kernel checks (above); pairwise non-isomorphism is not proved\\
+Lemma~\ref{lem:bridge}, condition (R1) at a corner: two edge germs would overlap & the
+independence of the three normals follows from the minimality of the vertex lists (no straight
+angles)\\
+Proposition~\ref{prop:euler}: orientability, since a closed non-orientable surface does not
+embed in $\RR^3$ & the parity of the crossings of a generic ray with the faces defines a side of each face; the
+genus is not computed\\
+Theorem~\ref{thm:genpos}: triangulation and stability (Lemmas~\ref{lem:plstability},
+\ref{lem:step1}, \ref{lem:step2}) & a weak realization satisfies (R1) and (R2) and has at most one
+reflex corner at each vertex; (R3) and (R4) are not part of its definition. For a fixed map, the
+weak realizations form an open set, and (G) holds on a dense set, because the brackets are non-zero
+polynomials. So a map with a weak realization has one satisfying (G); the proof does not need (R3)
+and (R4) for it\\
+Theorem~\ref{thm:necessity}, layer $H$: from Theorem~\ref{thm:chirotope} & directly from the
+transitivity of the order of points on a line; layer $A$ as in this paper\\
+Definition~\ref{def:formula}: the encoder of release 1.0.0, checked by tests and a reference &
+a Lean encoder whose formulas have the same hashes. Theorem~\ref{thm:necessity} is proved for these
+formulas, that is, for the $59$ maps with gauge face~$1$, starting from a weak realization that
+satisfies (G) and the gauge\\
+\bottomrule
+\end{longtable}}
+
+\Needspace{14\baselineskip}
+\subsection*{Statements and their Lean names}
+The table below gives entry points into the Lean development. Some entries are intermediate results
+or the part of a statement that the reduction uses; the table above and the blueprint
+specify the differences.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.60\textwidth}@{}}
+\caption{Statements of this paper and their Lean names.}\\
+\toprule
+statement & Lean\\
+\midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{\textsc{Table \thetable} (continued)}\\
+\toprule
+statement & Lean\\
+\midrule
+\endhead
+\thmA{} & \texttt{theoremA\_article}, through \texttt{PolyhedralSurface.toSurfaceN}\\
+\propB{} & \texttt{PropB} (a definition, used as a hypothesis)\\
+Definition~\ref{def:polyhedron}, Hypothesis~\ref{hyp:H} & \texttt{PolygonalDisk}, \texttt{IsSurface},
+\texttt{PolyhedralSurface}\\
+Lemmas~\ref{lem:trivalent}, \ref{lem:inducedmap}, \ref{lem:bridge} (a realization from a surface) & \texttt{SurfaceN.exists\_realization}\\
+Lemma~\ref{lem:onereflex} & \texttt{IsRealization.toWeak}\\
+Proposition~\ref{prop:euler} (orientability of the induced map) & \texttt{IsRealization.orientable}\\
+Lemma~\ref{lem:oriented} (from a map to its oriented links) &
+\texttt{NeighbourlyMap.olink\_spec}, \texttt{NeighbourlyMap.olink\_isCycleOn}\\
+Framing as in Lemma~\ref{lem:framing}, with a minimal key (not the count) & \texttt{NeighbourlyMap.exists\_minimal}\\
+Theorem~\ref{thm:59} (completeness) & \texttt{caseList}\\
+Theorem~\ref{thm:genpos} (for weak realizations) & \texttt{WeakRealization.exists\_generalPosition}\\
+Lemma~\ref{lem:cofactor} & \texttt{bracket4\_zero\_succ}, \texttt{bracket4\_succ\_eq}\\
+Theorem~\ref{thm:order} & \texttt{ord\_iff\_xor}\\
+Lemma~\ref{lem:onb} & \texttt{onB\_iff}\\
+Lemma~\ref{lem:adjacency} (the order of the edges) & \texttt{NeighbourlyMap.facePolygon\_edgeSet},
+\texttt{NeighbourlyMap.mem\_triples\_iff\_linkPerm}\\
+Lemma~\ref{lem:turn} & \texttt{turn\_negBit}\\
+Lemma~\ref{lem:sf} & \texttt{Polygon.exists\_reflex\_iff\_turn}\\
+Lemma~\ref{lem:parity} & \texttt{Polygon.odd\_card\_crossed\_iff}, \texttt{Necessity.orientation}\\
+Lemma~\ref{lem:cutorder} & \texttt{satisfiesGP\_iff\_cutOrder}\\
+Theorem~\ref{thm:chirotope}, necessity of layer $A$ & \texttt{contraction\_satisfiesGP}, \texttt{Necessity.layerA}\\
+Theorem~\ref{thm:chirotope}, necessity of layer $H$ (directly: $\Ord$ is transitive) & \texttt{Necessity.layerH}\\
+Lemmas~\ref{lem:B} and~\ref{lem:I} & \texttt{Necessity.layerB}; \texttt{Necessity.vertexClauses},
+\texttt{Necessity.orientation}\\
+Lemma~\ref{lem:gaugegroup} (action on weak realizations) & \texttt{WeakRealization.neg},
+\texttt{WeakRealization.reflect}, \texttt{bracketSet\_ext\_neg}, \texttt{bracketSet\_ext\_reflect}\\
+Corollary~\ref{cor:gauge} (existence, for twelve faces and the gauge used) & \texttt{exists\_gauged}\\
+Definition~\ref{def:formula} & \texttt{Encode.formula}\\
+Theorem~\ref{thm:necessity} (weak realizations satisfying (G) and the gauge, for the $59$ maps
+with gauge face~$1$) & \texttt{satisfiable\_of\_weakRealization}\\
+Corollary~\ref{cor:conditional} & \texttt{theoremA}\\
+Lemma~\ref{lem:split} & \texttt{Cubes.existsUnique\_child}\\
+Theorem~\ref{thm:coverage} & \texttt{Cubes.CubeTree.existsUnique\_leaf},
+\texttt{Cubes.CubeTree.refutes\_label}\\
+Lemma~\ref{lem:closure} (unsatisfiability for a closed cube) & \texttt{Cubes.Closed.refutes}\\
+Theorem~\ref{thm:coverage}(b), empty root & \texttt{unsat\_of\_cubeTree}\\
+\bottomrule
+\end{longtable}}
 
 \section*{Use of generative artificial intelligence}
 Generative AI tools assisted with reviewing mathematical arguments, developing and checking the
@@ -2096,7 +2340,8 @@ deployed and monitored the workers on rented machines and with summarizing the j
 result does not depend on those scripts: a leaf counts only through a check by
 \texttt{cake\_lpr} recorded in a journal; the certificate and the numbers reported in
 Section~\ref{sec:status} can be recomputed from the published journals with the published
-software and scripts, and the audit can be repeated with the published seeds.
+software and scripts, and the audit can be repeated with the published seeds. The Lean
+formalization of Appendix~\ref{app:lean} was developed with the help of AI.
 
 \begin{thebibliography}{99}
 
@@ -2204,6 +2449,13 @@ F.~H.~Lutz, \emph{The Manifold Page}, section \emph{Surfaces}.
 \url{https://www3.math.tu-berlin.de/IfM/Nachrufe/Frank_Lutz/stellar/surfaces.html}.
 Retrieved 13 October 2026.
 
+\bibitem{Mathlib2020}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in \emph{Proc. 9th ACM SIGPLAN Int. Conf. on Certified Programs and Proofs (CPP 2020)}, ACM,
+2020, 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
 \bibitem{Meisters1975}
 G.~H.~Meisters, \emph{Polygons have ears},
 Amer. Math. Monthly \textbf{82} (1975), no.~6, 648--651.
@@ -2224,6 +2476,12 @@ all versions: \href{https://doi.org/10.5281/zenodo.23003257}{doi:10.5281/zenodo.
 first version, of 28 September 2026: \href{https://doi.org/10.5281/zenodo.23003258}{doi:10.5281/zenodo.23003258}.
 Technical report:
 \href{https://github.com/Hashirama1337s/szilassi-12/blob/4b7c2d53fc513801e1041e12937c6d1f3491fcaf/TECHNICAL.md}{\texttt{TECHNICAL.md} at commit \texttt{4b7c2d5}}.
+
+\bibitem{deMouraUllrich2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE 28}, LNAI \textbf{12699}, Springer, 2021, 625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
 
 \bibitem{DataCampaign}
 A.~Pirozhkov,
@@ -2271,6 +2529,13 @@ Discrete Comput. Geom. \textbf{43} (2010), no.~2, 289--302.
 \href{https://doi.org/10.1007/s00454-009-9222-y}{doi:10.1007/s00454-009-9222-y};
 \href{https://arxiv.org/abs/0801.2582}{arXiv:0801.2582}.
 
+\bibitem{SubercaseauxEtAl2024}
+B.~Subercaseaux, W.~Nawrocki, J.~Gallicchio, C.~Codel, M.~Carneiro and M.~J.~H.~Heule,
+\emph{Formal verification of the empty hexagon number},
+in \emph{Proc. 15th Int. Conf. on Interactive Theorem Proving (ITP 2024)}, LIPIcs \textbf{309},
+35:1--35:19.
+\href{https://doi.org/10.4230/LIPIcs.ITP.2024.35}{doi:10.4230/LIPIcs.ITP.2024.35}.
+
 \bibitem{SulankeLutz2009}
 T.~Sulanke and F.~H.~Lutz,
 \emph{Isomorphism-free lexicographic enumeration of triangulated surfaces and 3-manifolds},
@@ -2291,6 +2556,11 @@ Int. J. Softw. Tools Technol. Transf. \textbf{25} (2023), no.~2, 167--184.
 \href{https://doi.org/10.1007/s10009-022-00690-y}{doi:10.1007/s10009-022-00690-y};
 conference version: \emph{cake\_lpr: verified propagation redundancy checking in CakeML},
 TACAS 2021, LNCS \textbf{12652}, 223--241.
+
+\bibitem{TauCeti}
+Tau Ceti Project,
+\emph{Tau Ceti}, software repository, tag \texttt{main-2026-12-14} (commit \texttt{2255146}).
+\url{https://github.com/TauCetiProject/TauCeti}.
 
 \end{thebibliography}
 

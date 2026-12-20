@@ -7,6 +7,41 @@ How versions are numbered and when a campaign may change its release:
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-20
+
+The reduction is now also proved in Lean 4: if the 59 formulas are unsatisfiable, no polyhedron
+as in Theorem A exists. That the formulas are unsatisfiable (Proposition B) is still the
+result of the computation, which Lean does not check. Theorem A and the data of the computation
+are unchanged, and the code of the packages and the Dockerfile of the release image are those of
+`v1.0.0`, apart from version numbers and a comment in the Dockerfile. To check the computation,
+use the image of `v1.0.0`, as before ([AUDITING](docs/AUDITING.md#the-campaign-of-the-59-formulas)).
+
+### Added
+
+- **[A Lean 4 proof](lean/README.md) of Theorem A from Proposition B**, in `lean/`. It covers the
+  whole reduction, including the completeness of the list of 59 maps, and uses only Lean's three
+  standard axioms. Its one hypothesis is that the 59 formulas of its own encoder are
+  unsatisfiable; a script checks that they have the SHA-256 hashes of the formulas the computation
+  refuted. The [blueprint](lean/BLUEPRINT.md) maps the statements of the article to Lean.
+- `make lean-verify` builds the proof and checks its axioms, the certificate of the case list and
+  the hashes of the formulas. It needs elan, the Lean toolchain installer, and about 12 GB of
+  disk. Neither the test suites nor the CI runs it.
+
+### Changed
+
+- **The article, version of 20 December 2026** (`paper/`). The new Appendix C describes the Lean
+  proof: what it states, what it rests on and where it differs from the written proof. Section
+  11.6 gives the evidence for the two proofs separately, and the abstract is revised. Theorem A,
+  Proposition B, the data of the computation and the numbers and labels of the statements are
+  unchanged.
+- [STATUS](STATUS.md), [CLAIMS](docs/CLAIMS.md), [TRUST](docs/TRUST.md#the-lean-formalization) and
+  the other documents say what Lean checks and what still rests on the computation. The
+  [README](README.md) and [CITATION.cff](CITATION.cff) give the arXiv number of the article,
+  [2612.22739](https://arxiv.org/abs/2612.22739); its version 1 is the article of release 1.0.2.
+- The wrapper's default image is now `faces12-campaign:1.1.0`. A journal of a campaign run with an
+  earlier release continues under 1.1.0 only with `--accept-code-change`
+  ([RUNNING](docs/RUNNING.md#what-may-change-after-a-campaign-is-created)).
+
 ## 1.0.2 - 2026-12-14
 
 The article is revised, and three defects of 1.0.1 are fixed: a race in the installed two-worker

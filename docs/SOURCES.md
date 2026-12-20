@@ -9,10 +9,11 @@ Bibliographic years and source versions identify the works being cited.
 Updated 2026-12-01: the entries for the works that the revision of 1 December 2026 added to the
 bibliography were checked then, and the others on 2026-10-15. Updated 2026-12-14: the checks
 made on 2026-12-13 for the revision of 14 December 2026 are recorded at the entries they
-concern. Every bibliography entry was
-reviewed for its role, attribution and available source. A checked passage is distinguished from
-metadata-only access; an inaccessible book chapter is not counted as a verified theorem. This is
-a source audit by the project, not independent refereeing or an exhaustive novelty search.
+concern. The works cited in Appendix C were checked on 2026-12-15 and 2026-12-16. Every
+bibliography entry was reviewed for its role, attribution and available source. A checked
+passage is distinguished from metadata-only access; an inaccessible book chapter is not counted
+as a verified theorem. This is a source audit by the project, not independent refereeing or an
+exhaustive novelty search.
 
 ## Cited in the argument
 
@@ -320,6 +321,40 @@ on 2026-12-13 in the publisher's PDF,
 folio 6598 on the first and 6606 on the last. The Crossref record of the DOI gives volume 32 and
 issue 1 and no pages.
 
+## The Lean formalization (Appendix C)
+
+**de Moura and Ullrich, *The Lean 4 theorem prover and programming language*, Automated
+Deduction – CADE 28, LNAI 12699, Springer, 2021, 625–635, doi:10.1007/978-3-030-79876-5_37.** Cited in
+(paper: app:lean) for the proof assistant. *Checked (metadata)* on 2026-12-15 against the
+Crossref record of the DOI: title, authors, proceedings, series, publisher, pages and year. The
+records of the chapter and of the book give no volume number; the volume, LNAI 12699, was
+checked on 2026-12-16 in the header of the open-access PDF of the paper.
+
+**The mathlib Community, *The Lean mathematical library*, CPP 2020, ACM, 2020, 367–381,
+doi:10.1145/3372885.3373824.** Cited in (paper: app:lean) for Mathlib. *Checked (metadata)* on
+2026-12-15 against the Crossref record of the DOI: title, author, proceedings, publisher, pages
+and year. The formalization uses the Mathlib commit that Tau Ceti pins
+(`lean/lake-manifest.json`), not the 2020 version the paper describes.
+
+**Tau Ceti Project, *Tau Ceti*, software repository, tag `main-2026-12-14` (commit `2255146`),
+<https://github.com/TauCetiProject/TauCeti>.** Cited in (paper: app:lean) for the library on which the formalization
+builds (simple polygons and their Jordan curve theorem, invariance of domain). *Checked*: the
+pinned tag resolves to commit `22551463964c5558f34eb05c0bf847b3daa36760`
+(`lean/lake-manifest.json`), whose `LICENSE` is the Apache License 2.0 and whose README
+describes the snapshot tags as nightly-verified. The standard build uses the compiled files
+of Mathlib and Tau Ceti from their caches and checks the project's proofs against them. In the recorded
+run of `lake comparator` the parts used were built from source and checked again
+(`lean/README.md`, *Independent check*).
+
+**Subercaseaux, Nawrocki, Gallicchio, Codel, Carneiro and Heule, *Formal verification of the
+empty hexagon number*, ITP 2024, LIPIcs 309, 35:1–35:19, doi:10.4230/LIPIcs.ITP.2024.35.** Cited
+in (paper: app:lean) for the combination of a Lean proof of encoding soundness with an external
+refutation. *Checked* on 2026-12-15 in the publisher's PDF. Section 6.1 (p. 35:15) describes
+how CaDiCaL solved subproblems of the formula produced by Lean and cake_lpr checked the LRAT
+proofs. Section 7 (p. 35:17) explains how the authors assert unsatisfiability as an axiom in
+Lean. In this project Proposition B is an explicit hypothesis. The title, author order, series,
+volume, article number and pages were checked against the DataCite record of the DOI.
+
 ## The data and software of this project
 
 The article cites three records of this project on Zenodo, all by the author. The first is the
@@ -343,8 +378,8 @@ establish global novelty or rule out later work.
 
 All bibliography entries have a source record above. Metadata-only checks remain
 for the general books, the Jungerman–Ringel article, the CaDiCaL 2.0 entry (compared
-with its Crossref record) and Bokowski–Guedes de Oliveira 2000 (whose role rests on the
-inspected page of Bokowski–Kevin H.). The 2026 preprints and the Schur and Pythagorean-triples
+with its Crossref record), the Lean 4 and Mathlib papers, and Bokowski–Guedes de Oliveira 2000
+(whose role rests on the inspected page of Bokowski–Kevin H.). The 2026 preprints and the Schur and Pythagorean-triples
 papers were read in their arXiv versions. Hatcher was checked in
 the author's electronic edition, not a physical copy. No inaccessible original
 enumeration is represented as recovered, and no external computational result is
@@ -355,9 +390,8 @@ chirotope implication follows directly from determinant identities in the articl
 
 ## Locally retained source identity
 
-The following open PDFs were retained in the ignored literature cache on 2026-10-15.
-Text was extracted with pypdf; the hashes identify the PDF bytes, not a verified
-mathematical result. They are not included in the release.
+The author keeps copies of the following open PDFs, downloaded by 2026-10-15. The hashes identify
+the PDF bytes, not a verified mathematical result. The copies are not part of the release.
 
 | Source copy | PDF SHA-256 |
 |---|---|

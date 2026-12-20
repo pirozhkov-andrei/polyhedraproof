@@ -9,8 +9,7 @@ permissions:
   contents: read
 jobs:
   checks:
-    # Every event above. In the private development repository the jobs are skipped and use
-    # no minutes. The actions are pinned by commit, like every other tool of the release.
+    # CI runs only in public repositories. Actions are pinned by commit.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60

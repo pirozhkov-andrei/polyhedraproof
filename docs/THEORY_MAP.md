@@ -1,8 +1,8 @@
 # Theory map
 
-Every numbered statement of the article, [`paper/faces12-en.pdf`](../paper/faces12-en.pdf) (source
-`paper/faces12-en.tex`), with the code that implements it and the tests that check it. Code
-and documents cite a statement by its label, as in `(paper: lem:parity)`: labels stay
+This page lists the numbered statements of the [article](../paper/faces12-en.pdf)
+(source `paper/faces12-en.tex`) and links them to code and tests where available.
+Code and documents use labels such as `(paper: lem:parity)`, which stay the same
 when numbers change.
 
 ## What the article proves, in one paragraph
@@ -107,7 +107,16 @@ implementation, not the proofs ([CLAIMS](CLAIMS.md) says what each covers and wh
 | Attestation versus independent verification: `rem:attestation` | admission and certification of journals; `cubeproof audit` (strict and reprove) and `cubeproof verify-retained` | `packages/cubeproof/tests/audit`; `tests/endtoend` |
 | The conditional conclusion: `cor:conditional` | `faces12-campaign claim`, which prints a conditional statement unless enumeration, encoding and reduction are reviewed with verified artifacts | `packages/faces12-campaign/tests` |
 
-A statement without a row is entirely the article's: nothing in the software checks it.
+A missing row means that no Python check is listed here. The next section points to the
+corresponding results in Lean.
+
+## The Lean formalization
+
+The [Lean 4 proof](../lean/README.md) derives Theorem A from Proposition B. It establishes
+completeness of the case list (`faces12:lean` in [CLAIMS](CLAIMS.md)). The
+[blueprint](../lean/BLUEPRINT.md) maps the main statements used in the reduction to their Lean
+names and files. It identifies the steps where Lean uses a different argument or proves only
+the part needed for Theorem A, and lists what remains outside the formalization.
 
 ## Supplementary octant check
 

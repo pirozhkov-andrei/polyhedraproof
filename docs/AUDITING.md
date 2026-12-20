@@ -55,9 +55,19 @@ not part of the result.
    ```
 
 5. **Read the article**, [`paper/faces12-en.pdf`](../paper/faces12-en.pdf).
-   [THEORY_MAP](THEORY_MAP.md) lists every statement with the code and the tests that
-   check it. The cube-tree coverage statements (Theorem 9.9 and Lemma 9.10, paper: thm:coverage,
-   lem:closure) are written proofs; the tests check the implementation, not the proofs.
+   [THEORY_MAP](THEORY_MAP.md) links numbered statements to code and tests where available.
+   The tests check the implementation. For the cube trees defined in `lean/K12/Steps/Cubes.lean`,
+   Lean proves Theorem 9.9 (paper: thm:coverage). For Lemma 9.10 (paper: lem:closure), it proves
+   that a closed cube is refuted. The statement of `Closed.exists_tree` requires the leaves to
+   belong to the set `R` of refuted cubes but does not assert that the splits belong to the
+   recorded set `S`.
+
+   For the Lean proof of Theorem A from Proposition B, read the
+   [definitions it rests on](../lean/README.md#what-it-rests-on), run `make lean-verify` and
+   check for warnings about skipped comparisons. For an
+   [additional check of the two theorems](../lean/README.md#independent-check), run
+   `lake comparator` in `lean/` in a separate clean checkout. This does not repeat the hash
+   comparison.
 6. **Read what no test can check.** [CLAIMS](CLAIMS.md) marks the statements that have a
    proof and no test, and the limits of the tests that exist: the proofs in the article, the
    conventions the reference encoder shares with the encoder, the scope of the hypotheses
@@ -162,9 +172,9 @@ campaign document with its 59 bundles, the 59 journals, the certificate, the aut
 their seeds, and a README whose section *How to check* gives every command of the steps below.
 All steps run on Linux x86-64 with Docker, in the release image of release `v1.0.0`, the one that
 ran the computation, except the independent certifier, which needs only Python 3.10 or newer.
-Use that image, not the one of a later release. The images of `v1.0.1` and `v1.0.2` are other
-builds: their cubeproof sources differ in the version number, so a strict audit in them
-reproves the leaves refuted by unit propagation instead of matching them and exits with code 1.
+Use that image, not the one of a later release. The version number is part of the cubeproof
+sources, so a strict audit in the image of any later release reproves the leaves refuted by unit
+propagation instead of matching them, and exits with code 1.
 You can stop after any step. Compare what you obtain with the identifiers of
 [STATUS](../STATUS.md#the-computation), which the article repeats in its appendix B.
 

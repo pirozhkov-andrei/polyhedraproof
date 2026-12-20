@@ -4,12 +4,13 @@ The version is declared once per distribution (``pyproject.toml`` and ``__versio
 package, the pins of the meta-package) and repeated in the citation file, the documents, the
 default image tag of the wrapper and a few tests; ``tests/architecture`` fails unless the
 declarations agree. This script rewrites every file of ``RELEASE_FILES.txt`` that names the old
-version as a whole word, except the history (``CHANGELOG.md``), the golden archive test,
-whose version is part of its frozen bytes, and the article, which names the release its revision
-was published with (a revision changes it, and its PDF with it). A file that records the hash of
-a rewritten file is regenerated: the contract corpus (``tools/spec_vectors/generate.py``) records
-the hash of ``docs/SPECIFICATION.md``, whose image tag names the version. Run it from a clean tree
-and read the diff::
+version as a whole word, except the history (``CHANGELOG.md``), the pins of the development
+tools (``constraints/dev.txt``), the golden archive test, whose version is part of its frozen
+bytes, and the article, which names the release its revision was published with (a revision
+changes it, and its PDF with it). A file that records the hash of a rewritten file is
+regenerated: the contract corpus (``tools/spec_vectors/generate.py``) records the hash of
+``docs/SPECIFICATION.md``, whose image tag names the version. Run it from a clean tree and
+read the diff::
 
     python3 scripts/bump_version.py 1.0.0
 """
@@ -23,10 +24,12 @@ import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-#: The history keeps the versions it describes, the golden archive fixes its own version, the
-#: article names the release of its revision, and the examples of this script stay as they are.
+#: The history keeps the versions it describes, the constraints pin versions of other packages,
+#: the golden archive fixes its own version, the article names the release of its revision, and the
+#: examples of this script stay as they are.
 KEEP = {
     "CHANGELOG.md",
+    "constraints/dev.txt",
     "packages/faces12-campaign/tests/test_f12_release.py",
     "paper/faces12-en.tex",
     "scripts/bump_version.py",

@@ -6,29 +6,32 @@ authors:
   - family-names: Pirozhkov
     given-names: Andrei
     orcid: "https://orcid.org/0009-0008-6901-7843"
-version: 1.0.2
-date-released: 2026-12-14
+version: 1.1.0
+date-released: 2026-12-20
 doi: 10.5281/zenodo.23434449
 license: MIT
 repository-code: "https://github.com/pirozhkov-andrei/polyhedraproof"
 abstract: >-
   The software of a computer-assisted proof that no polyhedron with twelve pairwise adjacent
   planar faces exists under the accompanying article's surface and face-intersection hypotheses.
-  The tetrahedron and the Szilassi polyhedron are the only known polyhedra in which every two
-  faces share exactly one edge. The software encodes, as 59 CNF formulas, a necessary condition
-  for such a polyhedron and splits each formula into a recorded tree of cubes. It accepts a
+  The tetrahedron and the Szilassi polyhedron illustrate this adjacency property with four
+  and seven faces. The software encodes a necessary condition for the twelve-face case
+  in 59 CNF formulas and splits each formula into a recorded tree of cubes. It accepts a
   refuted cube only when the formally verified LRAT checker cake_lpr accepts its proof, and two
-  independently written certifiers check that the refuted cubes cover every formula. With
-  release v1.0.0 the 59 formulas were refuted, with 1,385,631 checked leaves. The campaign, the
-  journals and the certificate are published as a dataset.
+  independently written certifiers check that the refuted cubes cover every formula. All 59
+  formulas were refuted with release v1.0.0, in 1,385,631 checked cases. The campaign, the
+  journals and the certificate are published as a dataset. Since release v1.1.0 the repository
+  also contains a Lean 4 proof of the reduction: if the 59 formulas are unsatisfiable, no such
+  polyhedron exists.
 keywords:
   - polyhedra
   - oriented matroids
   - SAT
   - LRAT
+  - Lean 4
   - formal verification
 # doi: the concept DOI of the software on Zenodo, which resolves to its latest version
-# (docs/RELEASE.md, "Publishing"); a DOI or other identifier of the article goes below once it has one.
+# (docs/RELEASE.md, "Publishing").
 references:
   - type: article
     title: "Twelve pairwise adjacent faces: a chirotope reduction and a computer-assisted proof of non-existence"
@@ -36,7 +39,12 @@ references:
       - family-names: Pirozhkov
         given-names: Andrei
         orcid: "https://orcid.org/0009-0008-6901-7843"
-    notes: "The accompanying article, paper/faces12-en.tex (CC BY 4.0), which states and proves Theorem A. The release tagged v1.0.1 contains its revision of 1 December 2026; the revision of 14 December 2026 was prepared for release v1.0.2."
+    identifiers:
+      - type: other
+        value: "arXiv:2612.22739"
+        description: "The preprint on arXiv; its version 1 is the version of the article in release v1.0.2."
+    url: "https://arxiv.org/abs/2612.22739"
+    notes: "The accompanying article, paper/faces12-en.tex (CC BY 4.0), which states and proves Theorem A. Release v1.1.0 contains its version of 20 December 2026, with an appendix on the proof in Lean."
   - type: data
     title: "Polyhedraproof campaign 1.0.0: the computation of the 59 formulas (journals, certificate, audit)"
     authors:

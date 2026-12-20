@@ -10,7 +10,7 @@ result about the mathematical question: what is established is stated in
 
 The version is declared once per distribution (`pyproject.toml` and `__version__` of each
 package, and the pins of the meta-package at the root); the architecture tests fail unless
-all agree. The examples below use 1.0.2.
+all agree. The examples below use 1.1.0.
 
 ## 1. Checks in a source checkout
 
@@ -26,6 +26,11 @@ make test-installed
 
 `make test-installed` builds the wheels and sdists of the three packages and of the
 meta-package and installs them in clean environments outside the checkout, without Docker.
+
+Run `make lean-verify` in a clean checkout of the revision to be released. On machines with
+limited memory, use `bash lean/scripts/verify.sh --batch 3` to limit parallel certificate
+builds. Check for skipped comparisons even after `verify: OK` and keep the output
+([Lean verification](../lean/README.md#how-to-build-and-check)).
 
 ## 2. The complete test run and the article
 
@@ -67,16 +72,16 @@ enter the source archive. Read the list before packaging.
 make bundle
 ```
 
-writes the deterministic archive `dist/polyhedraproof-1.0.2-source.tar.gz` and prints its
+writes the deterministic archive `dist/polyhedraproof-1.1.0-source.tar.gz` and prints its
 SHA-256; it is `python3 -m faces12_campaign release bundle --root . --output FILE --author
-NAME`. The archive has one top-level directory, `polyhedraproof-1.0.2/`, with the listed
+NAME`. The archive has one top-level directory, `polyhedraproof-1.1.0/`, with the listed
 files and the manifest `SOURCE_MANIFEST.json` (format `faces12-source-bundle-1`). Check it
 from the unpacked copy, with an installed copy of the packages:
 
 ```sh
-mkdir -p /tmp/release && tar -xzf dist/polyhedraproof-1.0.2-source.tar.gz -C /tmp/release
+mkdir -p /tmp/release && tar -xzf dist/polyhedraproof-1.1.0-source.tar.gz -C /tmp/release
 export PYTHONDONTWRITEBYTECODE=1    # no unlisted compiled files in the unpacked tree
-python3 -m faces12_campaign release verify --directory /tmp/release/polyhedraproof-1.0.2
+python3 -m faces12_campaign release verify --directory /tmp/release/polyhedraproof-1.1.0
 ```
 
 `release verify` compares every file with the manifest and refuses missing, unlisted or
@@ -84,7 +89,7 @@ changed files and symbolic links. Build the Python distributions from this clean
 each package and the meta-package at the root:
 
 ```sh
-cd /tmp/release/polyhedraproof-1.0.2
+cd /tmp/release/polyhedraproof-1.1.0
 for p in packages/cubeproof packages/neighbourly packages/faces12-campaign .; do
     python3 -m build --outdir dist "$p"
 done
@@ -137,10 +142,10 @@ looked up on `PATH`. The image installs the three wheels it pins; the root distr
 installed by `make test-installed` instead.
 
 ```sh
-make image                      # docker build ... -t faces12-campaign:1.0.2 .
-docker run --rm --init --network none faces12-campaign:1.0.2 selfcheck
-docker run --rm --init --network none faces12-campaign:1.0.2 provenance > provenance.json
-docker run --rm --init --network none faces12-campaign:1.0.2 help
+make image                      # docker build ... -t faces12-campaign:1.1.0 .
+docker run --rm --init --network none faces12-campaign:1.1.0 selfcheck
+docker run --rm --init --network none faces12-campaign:1.1.0 provenance > provenance.json
+docker run --rm --init --network none faces12-campaign:1.1.0 help
 ```
 
 `make image` tags the image `faces12-campaign:VERSION` with the version of the packages; set
@@ -242,12 +247,13 @@ Nothing above publishes anything. For a release `VERSION` (`MAJOR.MINOR.PATCH`, 
    version and regenerates the contract corpus, which records the hash of the specification
    (read its diff); give the section of `CHANGELOG.md` its heading `## VERSION -
    YYYY-MM-DD` with an empty `## Unreleased` above it, and set `date-released` in
-   `CITATION.cff`. The script cannot tell the current version from a historical one: the
-   documents name the release that ran the computation of the 59 formulas by its tag, `v1.0.0`,
-   which it leaves alone, but it rewrites the version in the title of the campaign dataset (in
-   `CITATION.cff` and [SOURCES](SOURCES.md)) and of the software record cited in SOURCES.
-   Restore those in
-   its diff.
+   `CITATION.cff`. If the article has changed, set its date and the paragraph on releases in its
+   appendix B, and add a row to the table of its versions in [STATUS](../STATUS.md#the-result).
+   The script cannot tell the current version from a historical one: the documents name the
+   release that ran the computation of the 59 formulas by its tag, `v1.0.0`, which it leaves
+   alone, but a bump from 1.0.0 also rewrites the version in the title of the campaign dataset (in
+   `CITATION.cff` and [SOURCES](SOURCES.md)) and of the software record cited in SOURCES. Restore
+   such places in its diff.
 2. Run steps 1 to 4 on that commit: the checks, `make test-all` in the test image, `make paper`,
    `make bundle` and `release verify`, and `docker/release/validate.sh`.
 3. Tag that commit `vVERSION` with an annotated tag of the author (`git tag -s vVERSION -m
@@ -275,10 +281,15 @@ Nothing above publishes anything. For a release `VERSION` (`MAJOR.MINOR.PATCH`, 
    Security), to which [SECURITY](SECURITY.md) sends reports. `make bundle` in that repository
    then writes the same archive, byte for byte. Later releases are commits of that repository,
    and their archives are checked in the same way.
-4. Publish a release of the tag with the source archive and its SHA-256, the wheels and the
-   `artifacts.json` of the validated build, the image provenance (`selfcheck` output and the
-   image digest), the `summary.txt` of `validate.sh` and the PDF of the article. Keep the image
-   itself (`docker save`) with the release; the digest alone does not rebuild it.
+4. Publish the source archive, wheels, `artifacts.json`, image provenance, self-check output,
+   image digest, article PDF, Lean verification log and validation summary. Keep the image
+   itself (`docker save`). The digest alone does not rebuild it.
+
+   Before the release builds, set `BUILDX_GIT_INFO=0` to omit local Git metadata from BuildKit
+   attestations. Inspect the exported image index and its attestations for local paths.
+   Keep the original logs and summary for the validation record. Label any shortened public
+   summary and identify the checked sources by their Git tree and archive digest. Check the
+   file list and SHA-256 sums of the final assets before uploading them to either service.
 5. Archive the release on Zenodo as a new version of the software record, whose concept DOI
    (10.5281/zenodo.23434449, the DOI that stands for every version) is in `CITATION.cff`. A
    DOI of the version itself can enter that release's `CITATION.cff` only if it was reserved
@@ -295,7 +306,7 @@ release. The public interface is the command lines and their exit codes, the for
 | Change | Version |
 |---|---|
 | Other formula bytes or hashes, an incompatible format, a command or option removed | MAJOR |
-| A command, an option or a field readers may ignore; other pinned tools while earlier campaigns stay checkable | MINOR |
+| A command, an option or a field readers may ignore; other pinned tools while earlier campaigns stay checkable; a new part of the project, such as the Lean formalization | MINOR |
 | A fix that changes none of the above; documentation; performance | PATCH |
 
 The formats carry their own version (`faces12-claim-1`, `faces12-source-bundle-1`, ...), raised

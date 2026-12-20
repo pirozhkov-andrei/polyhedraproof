@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "K12.TheoremAArticle",
+  "theorem_names": ["K12.theoremA", "K12.theoremA_article"],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

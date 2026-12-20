@@ -166,7 +166,7 @@ def expected_run(io: Path, worker: str, user: str) -> list[str]:
         "--mount", volume_mount(f"faces12-results-{worker}", "/work/results"),
         "--mount", volume_mount(f"faces12-work-{worker}", "/work/scratch"),
         "-v", f"{io}:/io",
-        "faces12-campaign:1.0.2",
+        "faces12-campaign:1.1.0",
         "run", "--campaign", "/io/campaign.json",
         "--results", "/work/results", "--work", "/work/scratch", "--worker", worker,
         "--inbox", "/io/inbox", "--outbox", "/io/outbox", "--export", "/io/export",

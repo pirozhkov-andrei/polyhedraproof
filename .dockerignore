@@ -13,6 +13,8 @@ paper/*.toc
 paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
+# The Lean build directory: Mathlib, Tau Ceti and the build outputs, about 11 GB.
+lean/.lake/
 **/__pycache__/
 **/*.py[cod]
 **/*.egg-info/

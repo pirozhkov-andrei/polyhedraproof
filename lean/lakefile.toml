@@ -1,0 +1,19 @@
+name = "k12"
+defaultTargets = ["K12"]
+
+# Tau Ceti (Apache-2.0) at a nightly-verified snapshot; it pins Mathlib in its manifest.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "main-2026-12-14"
+
+[[lean_lib]]
+name = "K12"
+
+# The statements of the final theorems with `sorry`, for `lake comparator` (comparator.json).
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_exe]]
+name = "k12-emit"
+root = "K12.Encode.Main"

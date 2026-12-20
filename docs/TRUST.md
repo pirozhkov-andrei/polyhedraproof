@@ -2,12 +2,15 @@
 
 Theorem A of the article, the non-existence of a polyhedron with twelve pairwise adjacent faces
 under (H1)–(H3), rests on three obligations. They are the article's mathematical reduction
-(Corollary 9.3, paper: cor:conditional), the exhaustive list of 59 maps (Theorem 3.8,
-paper: thm:59), and checked refutations that cover every one of the 59 formulas (Theorem 9.9 and
-Corollary 9.11, paper: thm:coverage, cor:treecover). The article's table of what the result
-rests on splits them into six items (Section 11.6, paper: sub:restson). The third obligation was
-discharged by the computation of the 59 formulas, whose certificate is PROVED, and the [last
-section](#the-computation-of-the-59-formulas) applies this page to it.
+(Corollary 9.3, paper: cor:conditional), the exhaustive list of 59 maps (Theorem 3.8, paper:
+thm:59), and checked refutations that cover every one of the 59 formulas (Theorem 9.9 and Corollary
+9.11, paper: thm:coverage, cor:treecover). The article's table of what the result rests on splits
+them into six items (Section 11.6, paper: sub:restson). The third obligation was discharged by the
+computation of the 59 formulas, whose certificate is PROVED, and the
+[section on the computation](#the-computation-of-the-59-formulas) applies this page to it. The
+first is also proved in Lean, and so is the completeness of the list in the second. The third is
+not: that the 59 formulas are unsatisfiable is the hypothesis of the Lean theorem
+([below](#the-lean-formalization)).
 
 [CLAIMS](CLAIMS.md) records the evidence for each obligation, [STATUS](../STATUS.md) says what
 is tested and what has not been done, and [AUDITING](AUDITING.md) gives the verification
@@ -80,16 +83,19 @@ so a cube has one CNF and one `cnf_sha256` (SPECIFICATION §3.3,
 
 ## From leaves to a formula
 
-Evidence is a graph of cubes, not a fixed partition. A cube is *closed* when it has a
-verified leaf attempt or a recorded split all of whose children are closed. A formula is
-proved when its **empty** cube is closed. Closing a nonempty requested root (a pilot root)
-settles only that region and leaves the formula open (Remark 9.12, paper: rem:pilotroot). The
-certifier selects the evidence deterministically: among the alternatives for a closed cube it
-takes the verified attempt with the smallest Ref, otherwise the closed split with the smallest
-`split_id`, so duplicate work, alternative splits and the order of the input files cannot change
-the result ([decision 0010](decisions/0010-cube-evidence-graph.md)). The argument that a closed
-tree refutes its root is in the article (Theorem 9.9 and Lemma 9.10, paper: thm:coverage,
-lem:closure); it is a written proof, and the software only implements its premises.
+Evidence is a graph of cubes, not a fixed partition. A cube is *closed* when it has a verified leaf
+attempt or a recorded split all of whose children are closed. A formula is proved when its **empty**
+cube is closed. Closing a nonempty requested root (a pilot root) settles only that region and leaves
+the formula open (Remark 9.12, paper: rem:pilotroot). The certifier selects the evidence
+deterministically: among the alternatives for a closed cube it takes the verified attempt with the
+smallest Ref, otherwise the closed split with the smallest `split_id`, so duplicate work,
+alternative splits and the order of the input files cannot change the result
+([decision 0010](decisions/0010-cube-evidence-graph.md)). The argument that a closed tree refutes
+its root is in the article (Theorem 9.9 and Lemma 9.10, paper: thm:coverage, lem:closure); it is a
+written proof, and the software only implements its premises. Lean also proves it
+(`lean/K12/Steps/Cubes.lean`), for trees defined there, not for the certifiers: a refuted tree refutes
+its root, and a closed cube is the root of a tree whose leaves are refuted. That the splits of that
+tree are recorded ones is not part of the Lean statement.
 
 `cubeproof certify` returns one of four verdicts. `PROVED`: every campaign formula's empty
 cube is closed and no valid model exists. `MODEL_FOUND`: a valid model exists. `OPEN`:
@@ -193,14 +199,55 @@ The campaign of the 59 formulas ran with release `v1.0.0` in proof mode `transie
   reproducibility check, not a verification. The seeds were chosen by the author.
 - **What else it rests on.** The reduction and the case list (written proofs and a published,
   recomputed classification), the agreement of the encoder with the article (tests and a
-  reference written from the article, not a formal proof), the verification theorem of cake_lpr
-  with its execution assumptions, the two certifiers (which agree but are not formally verified)
-  and SHA-256. The article lists these items and how each is checked (Section 11.6,
-  paper: sub:restson), and [STATUS](../STATUS.md#what-the-result-rests-on) repeats the table.
+  reference written from the article), the verification theorem of cake_lpr with its execution
+  assumptions, the two certifiers (which agree but are not formally verified) and SHA-256. The
+  article lists these items and how each is checked (Section 11.6, paper: sub:restson), and
+  [STATUS](../STATUS.md#what-the-result-rests-on) repeats the table. The Lean formalization
+  proves the reduction, including completeness of the case list, directly for the formulas of
+  the Lean encoder. It neither requires nor proves that the Python encoder implements the article's
+  definition. A separate check links the Lean formulas to those of the campaign by their SHA-256
+  hashes ([below](#the-lean-formalization)).
 
 Anybody can remove the reliance on the original machines, for any part of the leaves, by
 recomputing them with the published software and data
 ([AUDITING](AUDITING.md#the-campaign-of-the-59-formulas)).
+
+## The Lean formalization
+
+[`lean/`](../lean/README.md) proves Theorem A in Lean 4 from one hypothesis, `PropB`: that the 59
+formulas emitted by a Lean port of the encoder are unsatisfiable. Lean's kernel checks
+`K12.theoremA_article : PropB → ¬ Nonempty PolyhedralSurface12`, Theorem A in the article's
+terms, and the theorem depends only on the axioms `propext`, `Classical.choice` and
+`Quot.sound` (`lean/AXIOMS.txt`). `make lean-verify` builds it and checks all of this.
+
+- **What no longer has to be trusted.** With the Lean proof, Theorem A does not depend on:
+  - the written proofs of the reduction, or the facts of topology and oriented matroids they cite.
+    The Lean proof uses other facts of topology, which are proved in the Lean libraries Mathlib
+    and Tau Ceti;
+  - the published classification or the enumeration program: the kernel checks a certificate that
+    the case list is complete;
+  - the agreement of the Python encoder with the article: the necessity of each formula is proved
+    for the Lean encoder;
+  - the programs that generated the certificate and the map data.
+- **What remains.**
+  - The definitions: that the formal statement means Theorem A. A reader compares
+    `lean/K12/Defs/Polyhedron.lean`, and the definitions it uses, with the article. The
+    definitions of CNF satisfiability and of the DIMACS output must be read too, because the hash
+    link relies on them. `lean/K12/Statement.lean` imports all of these, and
+    [`lean/README.md`](../lean/README.md#what-it-rests-on) lists them. The encoder and the map
+    data need not be compared with the article, because the theorem is proved for exactly these.
+  - Lean's kernel and the three axioms. In a recorded run of `lake comparator --paranoid` the other
+    kernels shipped with Lean accepted the proof as well
+    ([`lean/README.md`](../lean/README.md#independent-check)).
+  - The hash link: `lean/scripts/check_hashes.sh` runs the encoder compiled by the Lean compiler
+    and compares the 59 formulas with the pinned SHA-256 hashes, so it rests on the compiler,
+    the script and SHA-256, not on the kernel.
+  - Proposition B itself, with everything the sections above say it rests on: the cube trees and the
+    leaf refutations are not imported into Lean, so the verification theorem of cake_lpr, the two
+    certifiers and the attestations of the journals (items (iv) to (vi) of the article's table) are
+    unchanged.
+
+The formalization was developed with the help of AI.
 
 ## What is not claimed
 
@@ -210,6 +257,8 @@ recomputing them with the published software and data
   Each of them rests on its journal record.
 - No claim that a sample audit verifies unsampled leaves, that a journal is authentic, or
   that a bounded run which leaves a formula open says anything about satisfiability.
-- No formal verification of the reduction, the encoder or the certifiers. Only the checker is
-  formally verified.
+- No formal verification of the certifiers or of the coverage of the campaign's cube trees.
+  Of the computation, only the checker is formally verified. The reduction, the case list and
+  the necessity of the formulas are formally verified in Lean, with Proposition B as a
+  hypothesis.
 - No security against hostile workers (above).

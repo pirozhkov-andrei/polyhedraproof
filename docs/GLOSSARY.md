@@ -234,6 +234,20 @@ A *sample* verifies only the leaves it selects.
 review file; it prints a conditional statement unless every obligation is reviewed with verified
 artifacts. The review is an attestation, not a signature ([COMPUTE](COMPUTE.md)).
 
+## The formal proof
+
+**Lean, kernel.** Lean 4 is a proof assistant, a language in which definitions and proofs are
+written so that a program can check them. The *kernel* is the part of it that checks the proofs,
+and the part that has to be trusted ([`lean/README.md`](../lean/README.md#what-it-rests-on)).
+
+**`PropB`.** Proposition B as stated in Lean: the 59 formulas of the Lean encoder are
+unsatisfiable. It is the one hypothesis of the formal proof of Theorem A; the computation
+establishes it, outside Lean.
+
+**Hash link.** The check that the 59 formulas of `PropB` have the SHA-256 hashes of the formulas
+the computation refuted (`lean/scripts/check_hashes.sh`). It runs compiled code and is not part of
+what the kernel checks.
+
 ## The documentation
 
 **Label.** The `\label` of a statement in `paper/faces12-en.tex`, such as `lem:parity`.

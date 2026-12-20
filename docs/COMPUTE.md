@@ -10,8 +10,9 @@ what you found, write to the author (the address is on the first page of the art
 ## Review the mathematics
 
 The reduction from polyhedra to the 59 formulas (Sections 2 to 9, paper: sec:polyhedra to
-sec:formula) consists of written proofs and is not formalized. It can be reviewed in three
-separate parts, which are also the three obligations of [the claim review](#the-claim-review):
+sec:formula) consists of written proofs, and it is also formalized in Lean
+([below](#formalization)). It can be reviewed in three separate parts, which are also the three
+obligations of [the claim review](#the-claim-review):
 
 - **The reduction**: the hypotheses (Hypothesis 2.2, paper: hyp:H), general position
   (Theorem 4.2, paper: thm:genpos), the sign dictionary and the layers (Sections 5, 6 and 7,
@@ -20,12 +21,14 @@ separate parts, which are also the three obligations of [the claim review](#the-
 - **The enumeration**: the list of the 59 maps (Theorem 3.8, paper: thm:59), its recomputation
   and its comparison with the published list ([SOURCES](SOURCES.md)).
 - **The encoding**: that the formulas the release builds are the ones the article defines. The
-  [theory map](THEORY_MAP.md) names the code and the tests for each statement, and the reference
-  in `tests/reference`, written from the article, checks the clauses of each formula against it.
+  [theory map](THEORY_MAP.md) links statements to code and tests where available. The reference
+  encoder in `tests/reference`, written from the article, checks the clauses of each formula.
 
 A reviewer who has checked one of these parts can record it in a review file for
 `faces12-campaign claim` (below), together with an artifact such as a written report. The gate
-states the article's conclusion unconditionally only when all three parts are reviewed.
+states the article's conclusion unconditionally only when all three parts are reviewed. The
+command does not take the Lean proof into account: a part counts as reviewed only when the review
+file says so.
 
 ## Recompute leaves
 
@@ -38,15 +41,29 @@ and of the author's choices, and it compares each new proof with the recorded on
 sample: it checks one leaf after another, and 50 leaves of one formula took from 0.4 to 3.9 CPU
 hours. To check the whole computation without its records, [compute again](#compute-again)
 rather than audit all leaves, which would take about two months even with one audit per formula
-side by side. Send the audit
-report, the seed and how it was fixed. A report with every leaf `HASH_MATCHED` reproduces the
-records, and any other status needs to be looked at.
+side by side.
+
+Send the audit report, the seed and how it was fixed. A report with every leaf `HASH_MATCHED`
+reproduces the records, and any other status needs to be looked at.
 
 ## Formalization
 
-Neither the reduction nor the encoder nor the two certifiers are formally verified. Only the
-checker cake_lpr is. A formalization of the reduction in a proof assistant, or a verified
-certifier of cube-tree coverage, would remove an item from the list of what the result rests on.
+The [Lean 4 proof](../lean/README.md) derives Theorem A from Proposition B. It covers the
+reduction, including completeness of the case list and necessity of the formulas for the 59 maps.
+To review this proof, compare the definitions in `lean/K12/Defs/Polyhedron.lean` and their
+dependencies with Theorem A. To check the hypothesis, read `PropB` and the definitions of
+a satisfiable formula: `Cnf.Satisfiable`, `Cnf.Eval` and `litValue`, the truth value of a literal.
+Then examine how `Cnf.toDimacs` and `lean/scripts/check_hashes.sh` link those formulas to the
+computation. The [Lean README](../lean/README.md#what-it-rests-on) lists the files.
+
+Run `make lean-verify` to check the reduction and the formula hashes. To conclude Theorem A,
+you also need the computational evidence for Proposition B. The article's own proofs, the
+Python encoder's agreement with the article and the comparison with the published list of maps
+require separate review.
+
+Of the computation, only the checker cake_lpr is formally verified; the two certifiers are not.
+A verified certifier of cube-tree coverage, or a check in Lean of the cube trees and of LRAT
+refutations of the leaves, would remove more items from the list of what the result rests on.
 
 ## Compute again
 

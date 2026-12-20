@@ -1533,7 +1533,7 @@ docker run -d --name faces12-WORKER --init --network none
   --mount type=volume,src=faces12-results-WORKER,dst=/work/results,volume-nocopy
   --mount type=volume,src=faces12-work-WORKER,dst=/work/scratch,volume-nocopy
   -v HOST_IO:/io
-  faces12-campaign:1.0.2 run --campaign /io/campaign.json --shard /io/shard.json
+  faces12-campaign:1.1.0 run --campaign /io/campaign.json --shard /io/shard.json
   --results /work/results --work /work/scratch --worker WORKER
   --inbox /io/inbox --outbox /io/outbox --export /io/export
 ```
